@@ -7,21 +7,32 @@ key blanks, VIN check/decoding, programming procedures, offline data. OCR is a T
 Wrong pinout data can short or destroy an ECU. Therefore:
 - Every `Pin`, `KeyBlank` and `Procedure` row has a **non-null foreign key to a `Source`**
   (sourceName, sourceUrl, verifiedBy, verifiedDate, verificationStatus). The DB rejects rows without one.
+- Verification is **per fact**. Each pin, procedure, and stated key-blank field stores its own
+  `verificationCount`: the number of distinct independent `sourceUrls` that state that fact.
+- The app shows that count on every pin and procedure, and next to each stated key-blank field
+  (blade/keyway, chip, frequency, FCC ID, OEM part numbers, immobilizer system). A count of 2 or
+  more is shown as `Verified Nx`; a count of 1 is shown as `1 source`. A key-blank field whose
+  value is `Not stated in cited sources` has no count.
 - `verificationStatus`: `UNVERIFIED` (red), `SINGLE_SOURCE` (orange), `CROSS_VERIFIED` (green).
-- Anything not `CROSS_VERIFIED` shows a strong warning banner; pinout tables show the worst status of their rows.
-- `CROSS_VERIFIED` means at least two independent sources (e.g. OEM wiring diagram + meter-verified bench test)
-  agree, and a named person signed off with a date.
-- **Starter reference data (2026-12-28)** lives in `app/src/main/assets/reference_data.json` and is loaded by
-  `ReferenceDataSeeder` on startup. It covers 15 Ford, GM and Chrysler/Stellantis entries. Each row cites the public
-  sources that were fetched and checked. `CROSS_VERIFIED` here means at least two independent public sources agree on
-  the row's values. It does **not** mean a locksmith has bench-tested it: `verifiedBy` says
-  "Cross-checked public sources (pending locksmith bench sign-off)" or "Single public source only (...)".
-  Rows where sources disagree (e.g. Stellantis emergency-blade naming) are kept `SINGLE_SOURCE`, with the disagreement
-  written into the row so the warning banner shows.
+  Status is `CROSS_VERIFIED` only when that fact's `verificationCount` is at least 2.
+- Anything not `CROSS_VERIFIED` shows a strong warning banner. Pinout tables use each pin's own
+  status. A key card shows the count and any warning on the individual field, so a verified field
+  is not hidden behind a row-level warning. The key-blank row count is the minimum of its stated
+  field counts. The linked `sources[]` record for a key card may list every URL used on that card
+  and can therefore have a higher count than the row.
+- `CROSS_VERIFIED` means at least two independent sources agree on that exact fact. It does **not**
+  mean a locksmith has bench-tested it.
+- **Reference data** lives in `app/src/main/assets/reference_data.json` and is loaded by
+  `ReferenceDataSeeder` on startup. Swap that file to ship a new dataset with the same schema;
+  the seeder reloads when `datasetVersion` or the file contents change. `verifiedBy` records that
+  the public sources were document-checked and still pending locksmith bench sign-off.
 - The scaffold demo vehicle (`EXAMPLE DEMO MAKE`) is no longer seeded. `DemoSeeder` remains only for unit tests.
-  The DB is version 2; upgrading from the v1 demo APK recreates the database (it held only demo data) and removes any
-  demo rows, then loads the reference dataset. The seeder rejects the import if any source is missing, has no http(s)
-  URL, is `UNVERIFIED`, or is `CROSS_VERIFIED` with fewer than two URLs.
+  The DB is version 3. Upgrading from the v1 demo APK recreates the database (it held only demo data).
+  Upgrading from version 2 adds the per-fact verification columns, then loads the current reference
+  dataset. The seeder rejects the import if a required source is missing, a fact has no http(s) URL,
+  a `verificationCount` does not equal its distinct `sourceUrls`, status does not match the count,
+  any production row is `UNVERIFIED`, a pin has a count below 2, a pin or procedure disagrees with
+  its linked source, or a key-blank row is not the minimum of its field counts.
 - A first-launch Safety/Disclaimer screen must be acknowledged (stored in DataStore).
 
 ## Architecture
@@ -29,8 +40,8 @@ Single module, Kotlin + Jetpack Compose (Material 3), Navigation Compose, Room (
 ```
 app/src/main/java/com/twentyfourseven/myautosmart/
   data/   Entities.kt (Room entities + enums), Dao.kt, AppDatabase.kt, ReferenceDataSeeder.kt (assets JSON -> Room),
-          DemoSeeder.kt (unit tests only), Prefs.kt (DataStore)
-  assets/ reference_data.json - curated starter dataset with Source records
+          Verification.kt (per-fact counts), VehicleBrowse.kt (make grouping), DemoSeeder.kt (unit tests only), Prefs.kt (DataStore)
+  assets/ reference_data.json - curated reference dataset with Source records
   vin/    Vin.kt — local check digit, model year (pos 10, disambiguated by pos 7), WMI/manufacturer, region
   ui/     AppNav.kt, AppViewModel.kt, Components.kt (banners, pin colours), theme/, screens/Screens.kt
 ```
