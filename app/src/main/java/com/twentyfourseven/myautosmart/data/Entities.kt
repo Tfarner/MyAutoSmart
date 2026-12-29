@@ -14,6 +14,7 @@ data class Source(
     val verifiedBy: String?,
     val verifiedDate: String?, // ISO-8601 date
     val verificationStatus: VerificationStatus,
+    @ColumnInfo(defaultValue = "1") val verificationCount: Int = 1,
 )
 
 @Entity(tableName = "vehicles")
@@ -49,6 +50,9 @@ data class Pin(
     val moduleId: Long, val connector: String, val pinNumber: String,
     val function: PinFunction, val wireColor: String, val notes: String,
     val sourceId: Long,
+    @ColumnInfo(defaultValue = "0") val verificationCount: Int = 0,
+    @ColumnInfo(defaultValue = "UNVERIFIED") val verificationStatus: VerificationStatus = VerificationStatus.UNVERIFIED,
+    val sourceUrls: String? = null,
 )
 
 @Entity(
@@ -63,6 +67,12 @@ data class KeyBlank(
     @PrimaryKey(autoGenerate = true) val id: Long = 0,
     val vehicleId: Long, val blankKeyway: String, val transponderChip: String, val remoteFreq: String,
     val sourceId: Long,
+    val fccId: String? = null,
+    val oemPartNumbers: String? = null,
+    val immobilizerSystem: String? = null,
+    @ColumnInfo(defaultValue = "0") val verificationCount: Int = 0,
+    @ColumnInfo(defaultValue = "UNVERIFIED") val verificationStatus: VerificationStatus = VerificationStatus.UNVERIFIED,
+    val fieldVerificationJson: String? = null,
 )
 
 @Entity(
@@ -77,6 +87,17 @@ data class Procedure(
     @PrimaryKey(autoGenerate = true) val id: Long = 0,
     val vehicleId: Long, val title: String, val steps: String, val toolsRequired: String,
     val sourceId: Long,
+    @ColumnInfo(defaultValue = "0") val verificationCount: Int = 0,
+    @ColumnInfo(defaultValue = "UNVERIFIED") val verificationStatus: VerificationStatus = VerificationStatus.UNVERIFIED,
+    val sourceUrls: String? = null,
+)
+
+/** Tracks which assets/[ReferenceDataSeeder.ASSET] payload is currently loaded. */
+@Entity(tableName = "dataset_meta")
+data class DatasetMeta(
+    @PrimaryKey val id: Int = 1,
+    val datasetVersion: Int,
+    val contentHash: String,
 )
 
 data class PinWithSource(@Embedded val pin: Pin, @Relation(parentColumn = "sourceId", entityColumn = "id") val source: Source)

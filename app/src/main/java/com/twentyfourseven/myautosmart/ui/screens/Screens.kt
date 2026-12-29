@@ -1,5 +1,6 @@
 package com.twentyfourseven.myautosmart.ui.screens
 
+import androidx.compose.foundation.ExperimentalFoundationApi
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
 import androidx.compose.foundation.clickable
@@ -55,9 +56,11 @@ import com.twentyfourseven.myautosmart.vin.Vin
     }
 }
 
+@OptIn(ExperimentalFoundationApi::class)
 @Composable fun HomeScreen(vm: AppViewModel, onVehicle: (Long) -> Unit, onOcr: () -> Unit, onSafety: () -> Unit) {
     val q by vm.query.collectAsStateWithLifecycle(); val y by vm.year.collectAsStateWithLifecycle()
     val results by vm.results.collectAsStateWithLifecycle()
+    val grouped = remember(results) { groupVehiclesByMake(results) }
     var vin by remember { mutableStateOf("") }
     Page("My ECU Auto Smart") {
         OutlinedTextField(q, { vm.query.value = it }, label = { Text("Make / model") }, singleLine = true, modifier = Modifier.fillMaxWidth())
@@ -77,12 +80,23 @@ import com.twentyfourseven.myautosmart.vin.Vin
             OutlinedButton(onOcr, Modifier.weight(1f).heightIn(min = MinTouch)) { Text("OCR scan") }
             OutlinedButton(onSafety, Modifier.weight(1f).heightIn(min = MinTouch)) { Text("Safety") }
         }
+        Text("${results.size} vehicle${if (results.size == 1) "" else "s"}", color = MaterialTheme.colorScheme.onSurfaceVariant)
         LazyColumn(verticalArrangement = Arrangement.spacedBy(8.dp)) {
-            items(results, key = { it.id }) { v ->
-                Card(Modifier.fillMaxWidth().heightIn(min = MinTouch).clickable { onVehicle(v.id) }) {
-                    Column(Modifier.padding(12.dp)) {
-                        Text("${v.make} ${v.model}", fontWeight = FontWeight.Bold); Text("${v.yearFrom}–${v.yearTo}")
-                        if (v.isDemo) Text("DEMO DATA — NOT REAL", color = Color(0xFFFF5252), fontWeight = FontWeight.Bold)
+            grouped.forEach { (make, vehicles) ->
+                stickyHeader(key = "make-$make") {
+                    Text(
+                        make,
+                        fontWeight = FontWeight.Bold,
+                        color = MaterialTheme.colorScheme.primary,
+                        modifier = Modifier.fillMaxWidth().background(MaterialTheme.colorScheme.background).padding(vertical = 6.dp),
+                    )
+                }
+                items(vehicles, key = { it.id }) { v ->
+                    Card(Modifier.fillMaxWidth().heightIn(min = MinTouch).clickable { onVehicle(v.id) }) {
+                        Column(Modifier.padding(12.dp)) {
+                            Text(v.model, fontWeight = FontWeight.Bold); Text("${v.yearFrom}–${v.yearTo}")
+                            if (v.isDemo) Text("DEMO DATA — NOT REAL", color = Color(0xFFFF5252), fontWeight = FontWeight.Bold)
+                        }
                     }
                 }
             }
@@ -97,10 +111,15 @@ import com.twentyfourseven.myautosmart.vin.Vin
         v?.let { Text("${it.yearFrom}–${it.yearTo}") }
         BigButton("Key blanks", onKeys); BigButton("Procedures", onProcedures)
         Text("Modules", fontWeight = FontWeight.Bold)
+        if (modules.isEmpty()) Text("No pinout modules in the reference dataset for this vehicle.")
         LazyColumn(verticalArrangement = Arrangement.spacedBy(8.dp)) {
             items(modules, key = { it.id }) { m ->
                 Card(Modifier.fillMaxWidth().heightIn(min = MinTouch).clickable { onModule(m.id) }) {
-                    Column(Modifier.padding(12.dp)) { Text(m.type, fontWeight = FontWeight.Bold); Text("P/N: ${m.partNumbers}"); Text(m.locationNotes) }
+                    Column(Modifier.padding(12.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
+                        Text(m.type, fontWeight = FontWeight.Bold)
+                        Text("P/N: ${m.partNumbers}")
+                        LocationNotesBox(m.locationNotes)
+                    }
                 }
             }
         }
@@ -111,7 +130,8 @@ import com.twentyfourseven.myautosmart.vin.Vin
     val m by vm.module(moduleId).collectAsStateWithLifecycle(null)
     val pins by vm.pins(moduleId).collectAsStateWithLifecycle(emptyList())
     Page("${m?.type ?: "Module"} pinout") {
-        if (pins.isNotEmpty()) VerificationBanner(worstStatus(pins.map { it.source.verificationStatus }), pins.map { it.source.sourceName }.distinct().joinToString())
+        m?.let { LocationNotesBox(it.locationNotes) }
+        if (pins.isNotEmpty()) VerificationBanner(worstStatus(pins.map { it.pin.verificationStatus }), pins.map { it.source.sourceName }.distinct().joinToString())
         LazyColumn(Modifier.horizontalScroll(rememberScrollState())) {
             item { Row(Modifier.background(MaterialTheme.colorScheme.surfaceVariant)) { listOf("Conn", "Pin", "Function", "Wire", "Status", "Notes").forEachIndexed { i, h -> Cell(h, i, bold = true) } } }
             items(pins, key = { it.pin.id }) { p ->
@@ -122,9 +142,13 @@ import com.twentyfourseven.myautosmart.vin.Vin
                         Text(p.pin.function.name.replace('_', '-').replace("B-PLUS", "B+"), color = fg, fontWeight = FontWeight.Bold)
                     }
                     Cell(p.pin.wireColor, 3)
-                    Box(Modifier.width(colW[4]).padding(4.dp)) { StatusChip(p.source.verificationStatus) }
+                    Box(Modifier.width(colW[4]).padding(4.dp)) { StatusChip(p.pin.verificationStatus, p.pin.verificationCount) }
                     Cell(p.pin.notes, 5)
                 }
+            }
+            item {
+                val urls = pins.flatMap { Verification.splitPipeUrls(it.pin.sourceUrls ?: it.source.sourceUrl) }.distinct()
+                if (urls.isNotEmpty()) SourceLinks(urls)
             }
         }
     }
@@ -133,12 +157,13 @@ private val colW = listOf(80.dp, 60.dp, 120.dp, 90.dp, 160.dp, 280.dp)
 @Composable private fun Cell(t: String, i: Int, bold: Boolean = false) =
     Text(t, Modifier.width(colW[i]).border(1.dp, Color(0xFF424242)).padding(8.dp), fontWeight = if (bold) FontWeight.Bold else null)
 
-@Composable private fun SourcedCard(src: Source, content: @Composable ColumnScope.() -> Unit) {
-    Card(Modifier.fillMaxWidth()) {
-        Column(Modifier.padding(12.dp), verticalArrangement = Arrangement.spacedBy(6.dp)) {
-            VerificationBanner(src.verificationStatus, src.sourceName)
-            content()
-            Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) { StatusChip(src.verificationStatus); Text(listOfNotNull(src.verifiedBy, src.verifiedDate, src.sourceUrl).joinToString(" · ")) }
+@Composable private fun KeyField(label: String, value: String, fact: FieldVerification?) {
+    Column(verticalArrangement = Arrangement.spacedBy(4.dp)) {
+        Text("$label: $value", fontWeight = FontWeight.Bold)
+        if (Verification.isStated(value) && fact != null) {
+            if (fact.verificationStatus != VerificationStatus.CROSS_VERIFIED) VerificationBanner(fact.verificationStatus)
+            StatusChip(fact.verificationStatus, fact.verificationCount)
+            SourceLinks(fact.sourceUrls, prefix = "Sources for $label")
         }
     }
 }
@@ -146,14 +171,39 @@ private val colW = listOf(80.dp, 60.dp, 120.dp, 90.dp, 160.dp, 280.dp)
 @Composable fun KeyBlanksScreen(vm: AppViewModel, vehicleId: Long) {
     val list by vm.keyBlanks(vehicleId).collectAsStateWithLifecycle(emptyList())
     Page("Key blanks") { LazyColumn(verticalArrangement = Arrangement.spacedBy(8.dp)) { items(list, key = { it.keyBlank.id }) { k ->
-        SourcedCard(k.source) { Text("Blank/keyway: ${k.keyBlank.blankKeyway}", fontWeight = FontWeight.Bold); Text("Transponder: ${k.keyBlank.transponderChip}"); Text("Remote: ${k.keyBlank.remoteFreq}") }
+        val kb = k.keyBlank
+        val fields = Verification.parseFieldVerification(kb.fieldVerificationJson)
+        Card(Modifier.fillMaxWidth()) {
+            Column(Modifier.padding(12.dp), verticalArrangement = Arrangement.spacedBy(10.dp)) {
+                // Per-field counts are authoritative. A row-level warning would hide verified fields.
+                KeyField("Blank/keyway", kb.blankKeyway, fields["blankKeyway"])
+                KeyField("Transponder", kb.transponderChip, fields["transponderChip"])
+                KeyField("Remote", kb.remoteFreq, fields["remoteFreq"])
+                kb.fccId?.let { KeyField("FCC ID", it, fields["fccId"]) }
+                kb.oemPartNumbers?.let { KeyField("OEM part numbers", it, fields["oemPartNumbers"]) }
+                kb.immobilizerSystem?.let { KeyField("Immobilizer system", it, fields["immobilizerSystem"]) }
+                Text(listOfNotNull(k.source.verifiedBy, k.source.verifiedDate).joinToString(" · "))
+            }
+        }
     } } }
 }
 
 @Composable fun ProceduresScreen(vm: AppViewModel, vehicleId: Long) {
     val list by vm.procedures(vehicleId).collectAsStateWithLifecycle(emptyList())
     Page("Procedures") { LazyColumn(verticalArrangement = Arrangement.spacedBy(8.dp)) { items(list, key = { it.procedure.id }) { p ->
-        SourcedCard(p.source) { Text(p.procedure.title, fontWeight = FontWeight.Bold); Text("Tools: ${p.procedure.toolsRequired}"); Text(p.procedure.steps) }
+        Card(Modifier.fillMaxWidth()) {
+            Column(Modifier.padding(12.dp), verticalArrangement = Arrangement.spacedBy(6.dp)) {
+                VerificationBanner(p.procedure.verificationStatus, p.source.sourceName)
+                Text(p.procedure.title, fontWeight = FontWeight.Bold)
+                Text("Tools: ${p.procedure.toolsRequired}")
+                Text(p.procedure.steps)
+                Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                    StatusChip(p.procedure.verificationStatus, p.procedure.verificationCount)
+                    Text(listOfNotNull(p.source.verifiedBy, p.source.verifiedDate).joinToString(" · "))
+                }
+                SourceLinks(Verification.splitPipeUrls(p.procedure.sourceUrls ?: p.source.sourceUrl))
+            }
+        }
     } } }
 }
 

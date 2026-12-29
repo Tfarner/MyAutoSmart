@@ -30,8 +30,9 @@ fun pinColors(f: PinFunction): Pair<Color, Color> = when (f) {
     PinFunction.OTHER -> Color(0xFF616161) to Color.White
 }
 
-@Composable fun StatusChip(s: VerificationStatus) {
-    Text(s.name.replace('_', ' '), color = Color.White, fontWeight = FontWeight.Bold,
+@Composable fun StatusChip(s: VerificationStatus, count: Int? = null) {
+    val label = if (count != null) Verification.label(count, s) else s.name.replace('_', ' ')
+    Text(label, color = Color.White, fontWeight = FontWeight.Bold,
         modifier = Modifier.background(statusColor(s)).padding(horizontal = 8.dp, vertical = 4.dp))
 }
 
@@ -45,6 +46,25 @@ fun pinColors(f: PinFunction): Pair<Color, Color> = when (f) {
     Column(Modifier.fillMaxWidth().background(statusColor(s)).border(3.dp, Color.White).padding(12.dp)) {
         Text(msg, color = Color.White, fontWeight = FontWeight.ExtraBold, style = MaterialTheme.typography.bodyLarge)
         if (sourceName != null) Text("Source: $sourceName", color = Color.White)
+    }
+}
+
+@Composable fun SourceLinks(urls: List<String>, prefix: String = "Sources") {
+    if (urls.isEmpty()) return
+    Column(verticalArrangement = Arrangement.spacedBy(2.dp)) {
+        Text(prefix, fontWeight = FontWeight.Bold)
+        urls.forEach { Text(it, style = MaterialTheme.typography.bodyMedium) }
+    }
+}
+
+@Composable fun LocationNotesBox(notes: String) {
+    if (notes.isBlank()) return
+    Column(
+        Modifier.fillMaxWidth().border(2.dp, MaterialTheme.colorScheme.primary).padding(12.dp),
+        verticalArrangement = Arrangement.spacedBy(4.dp),
+    ) {
+        Text("Applies to", fontWeight = FontWeight.Bold, color = MaterialTheme.colorScheme.primary)
+        Text(notes)
     }
 }
 
