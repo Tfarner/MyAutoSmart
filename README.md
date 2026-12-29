@@ -45,4 +45,7 @@ Requires JDK 17 and Android SDK (platform 35, build-tools 35). Set `sdk.dir` in 
 APK: `app/build/outputs/apk/debug/app-debug.apk`. Tests: VIN unit tests, Room DAO tests, reference-data asset/seed/search tests (Robolectric).
 
 ## License
-Copyright (C) 2026 Traver Farner, licensed under GPL-3.0-or-later, see LICENSE.
+
+The MyAutoSmart app and its data are source-available under the PolyForm Noncommercial License 1.0.0 (see [LICENSE](LICENSE)). Commercial use requires written permission from Traver Farner.
+
+Copyright (C) 2026 Traver Farner
