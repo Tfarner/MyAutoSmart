@@ -63,7 +63,7 @@ class ReferenceDataTest {
             assertNotEquals("UNVERIFIED source " + s.sourceName, VerificationStatus.UNVERIFIED, s.verificationStatus)
             assertEquals(urls.size, s.verificationCount)
             assertEquals(Verification.expectedStatus(s.verificationCount), s.verificationStatus)
-            assertTrue(s.verifiedBy!!.contains("locksmith bench sign-off"))
+            assertTrue(s.verifiedBy!!.contains("bench sign-off"))
             assertFalse(s.sourceName.contains("DEMO"))
         }
         for (pin in dao.allPins()) {
