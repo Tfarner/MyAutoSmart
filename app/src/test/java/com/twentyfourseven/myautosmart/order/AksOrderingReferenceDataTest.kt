@@ -106,7 +106,7 @@ class AksOrderingReferenceDataTest {
 
     @Test fun multiFccCardsOfferOneSearchPerId() {
         val cards = classifyAll()
-        val bmw = cards.single { it.vehicle.startsWith("BMW X5") }
+        val bmw = cards.single { it.vehicle == "BMW X5 (E70)" }
         assertFalse(bmw.plan.opensExactProduct)
         assertEquals(
             setOf("KR55WK49127", "KR55WK49145", "KR55WK49147"),
