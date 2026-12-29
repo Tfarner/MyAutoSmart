@@ -1,0 +1,163 @@
+package com.twentyfourseven.myautosmart.ui.screens
+
+import androidx.compose.foundation.background
+import androidx.compose.foundation.border
+import androidx.compose.foundation.clickable
+import androidx.compose.foundation.horizontalScroll
+import androidx.compose.foundation.layout.*
+import androidx.compose.foundation.lazy.LazyColumn
+import androidx.compose.foundation.lazy.items
+import androidx.compose.foundation.rememberScrollState
+import androidx.compose.foundation.text.KeyboardOptions
+import androidx.compose.foundation.verticalScroll
+import androidx.compose.material3.*
+import androidx.compose.runtime.*
+import androidx.compose.ui.Modifier
+import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.text.font.FontWeight
+import androidx.compose.ui.text.input.KeyboardCapitalization
+import androidx.compose.ui.text.input.KeyboardType
+import androidx.compose.ui.unit.dp
+import androidx.lifecycle.compose.collectAsStateWithLifecycle
+import com.twentyfourseven.myautosmart.data.*
+import com.twentyfourseven.myautosmart.ui.*
+import com.twentyfourseven.myautosmart.vin.Vin
+
+@Composable private fun Page(title: String, content: @Composable ColumnScope.() -> Unit) {
+    Surface(color = MaterialTheme.colorScheme.background, modifier = Modifier.fillMaxSize()) {
+        Column(Modifier.fillMaxSize().systemBarsPadding().padding(16.dp), verticalArrangement = Arrangement.spacedBy(12.dp)) {
+            Text(title, style = MaterialTheme.typography.titleLarge, fontWeight = FontWeight.Bold, color = MaterialTheme.colorScheme.primary)
+            content()
+        }
+    }
+}
+
+@Composable private fun BigButton(text: String, onClick: () -> Unit, enabled: Boolean = true) =
+    Button(onClick, enabled = enabled, modifier = Modifier.fillMaxWidth().heightIn(min = MinTouch)) { Text(text) }
+
+@Composable fun SafetyScreen(alreadyAcked: Boolean, onAck: () -> Unit) {
+    var checked by remember { mutableStateOf(false) }
+    Page("Safety & Disclaimer") {
+        Column(Modifier.weight(1f).verticalScroll(rememberScrollState()), verticalArrangement = Arrangement.spacedBy(8.dp)) {
+            VerificationBanner(VerificationStatus.UNVERIFIED)
+            Text("My ECU Auto Smart is a reference aid only. Pinouts, key data and procedures may be incomplete or wrong.")
+            Text("• Always confirm every pin with a meter and the OEM wiring diagram before connecting power, ground or a programmer.")
+            Text("• Disconnect the battery when bench-working modules. Use a fused, current-limited supply.")
+            Text("• Data not marked CROSS VERIFIED (green) must never be relied on.")
+            Text("• You accept full responsibility for any damage to vehicles, modules or persons.")
+        }
+        if (!alreadyAcked) {
+            Row(Modifier.fillMaxWidth().heightIn(min = MinTouch).clickable { checked = !checked }) {
+                Checkbox(checked, { checked = it }); Text("I understand and accept these terms", Modifier.padding(top = 12.dp))
+            }
+            BigButton("Acknowledge & Continue", onAck, enabled = checked)
+        }
+    }
+}
+
+@Composable fun HomeScreen(vm: AppViewModel, onVehicle: (Long) -> Unit, onOcr: () -> Unit, onSafety: () -> Unit) {
+    val q by vm.query.collectAsStateWithLifecycle(); val y by vm.year.collectAsStateWithLifecycle()
+    val results by vm.results.collectAsStateWithLifecycle()
+    var vin by remember { mutableStateOf("") }
+    Page("My ECU Auto Smart") {
+        OutlinedTextField(q, { vm.query.value = it }, label = { Text("Make / model") }, singleLine = true, modifier = Modifier.fillMaxWidth())
+        OutlinedTextField(y?.toString() ?: "", { vm.year.value = it.toIntOrNull() }, label = { Text("Year") }, singleLine = true,
+            keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Number), modifier = Modifier.fillMaxWidth())
+        OutlinedTextField(vin, { vin = it.uppercase().take(17) }, label = { Text("VIN (17 chars)") }, singleLine = true,
+            keyboardOptions = KeyboardOptions(capitalization = KeyboardCapitalization.Characters), modifier = Modifier.fillMaxWidth())
+        if (vin.length == 17) {
+            val d = Vin.decode(vin)
+            Column(Modifier.fillMaxWidth().border(2.dp, if (d.valid) Color(0xFF00C853) else Color(0xFFD50000)).padding(8.dp)) {
+                Text(if (d.valid) "Check digit OK" else "CHECK DIGIT INVALID (or non-North-American VIN)", fontWeight = FontWeight.Bold)
+                Text("WMI: ${d.wmi} — ${d.manufacturer ?: "unknown manufacturer"} (${d.region ?: "?"})")
+                Text("Model year (likely): ${d.modelYear ?: "?"}")
+            }
+        } else if (vin.isNotEmpty()) Text("${vin.length}/17 characters")
+        Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+            OutlinedButton(onOcr, Modifier.weight(1f).heightIn(min = MinTouch)) { Text("OCR scan") }
+            OutlinedButton(onSafety, Modifier.weight(1f).heightIn(min = MinTouch)) { Text("Safety") }
+        }
+        LazyColumn(verticalArrangement = Arrangement.spacedBy(8.dp)) {
+            items(results, key = { it.id }) { v ->
+                Card(Modifier.fillMaxWidth().heightIn(min = MinTouch).clickable { onVehicle(v.id) }) {
+                    Column(Modifier.padding(12.dp)) {
+                        Text("${v.make} ${v.model}", fontWeight = FontWeight.Bold); Text("${v.yearFrom}–${v.yearTo}")
+                        if (v.isDemo) Text("DEMO DATA — NOT REAL", color = Color(0xFFFF5252), fontWeight = FontWeight.Bold)
+                    }
+                }
+            }
+        }
+    }
+}
+
+@Composable fun VehicleScreen(vm: AppViewModel, id: Long, onModule: (Long) -> Unit, onKeys: () -> Unit, onProcedures: () -> Unit) {
+    val v by vm.vehicle(id).collectAsStateWithLifecycle(null)
+    val modules by vm.modules(id).collectAsStateWithLifecycle(emptyList())
+    Page(v?.let { "${it.make} ${it.model}" } ?: "Vehicle") {
+        v?.let { Text("${it.yearFrom}–${it.yearTo}") }
+        BigButton("Key blanks", onKeys); BigButton("Procedures", onProcedures)
+        Text("Modules", fontWeight = FontWeight.Bold)
+        LazyColumn(verticalArrangement = Arrangement.spacedBy(8.dp)) {
+            items(modules, key = { it.id }) { m ->
+                Card(Modifier.fillMaxWidth().heightIn(min = MinTouch).clickable { onModule(m.id) }) {
+                    Column(Modifier.padding(12.dp)) { Text(m.type, fontWeight = FontWeight.Bold); Text("P/N: ${m.partNumbers}"); Text(m.locationNotes) }
+                }
+            }
+        }
+    }
+}
+
+@Composable fun PinoutScreen(vm: AppViewModel, moduleId: Long) {
+    val m by vm.module(moduleId).collectAsStateWithLifecycle(null)
+    val pins by vm.pins(moduleId).collectAsStateWithLifecycle(emptyList())
+    Page("${m?.type ?: "Module"} pinout") {
+        if (pins.isNotEmpty()) VerificationBanner(worstStatus(pins.map { it.source.verificationStatus }), pins.map { it.source.sourceName }.distinct().joinToString())
+        LazyColumn(Modifier.horizontalScroll(rememberScrollState())) {
+            item { Row(Modifier.background(MaterialTheme.colorScheme.surfaceVariant)) { listOf("Conn", "Pin", "Function", "Wire", "Status", "Notes").forEachIndexed { i, h -> Cell(h, i, bold = true) } } }
+            items(pins, key = { it.pin.id }) { p ->
+                val (bg, fg) = pinColors(p.pin.function)
+                Row(Modifier.heightIn(min = MinTouch)) {
+                    Cell(p.pin.connector, 0); Cell(p.pin.pinNumber, 1)
+                    Box(Modifier.width(colW[2]).heightIn(min = MinTouch).background(bg).border(1.dp, Color.White).padding(8.dp)) {
+                        Text(p.pin.function.name.replace('_', '-').replace("B-PLUS", "B+"), color = fg, fontWeight = FontWeight.Bold)
+                    }
+                    Cell(p.pin.wireColor, 3)
+                    Box(Modifier.width(colW[4]).padding(4.dp)) { StatusChip(p.source.verificationStatus) }
+                    Cell(p.pin.notes, 5)
+                }
+            }
+        }
+    }
+}
+private val colW = listOf(80.dp, 60.dp, 120.dp, 90.dp, 160.dp, 280.dp)
+@Composable private fun Cell(t: String, i: Int, bold: Boolean = false) =
+    Text(t, Modifier.width(colW[i]).border(1.dp, Color(0xFF424242)).padding(8.dp), fontWeight = if (bold) FontWeight.Bold else null)
+
+@Composable private fun SourcedCard(src: Source, content: @Composable ColumnScope.() -> Unit) {
+    Card(Modifier.fillMaxWidth()) {
+        Column(Modifier.padding(12.dp), verticalArrangement = Arrangement.spacedBy(6.dp)) {
+            VerificationBanner(src.verificationStatus, src.sourceName)
+            content()
+            Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) { StatusChip(src.verificationStatus); Text(listOfNotNull(src.verifiedBy, src.verifiedDate, src.sourceUrl).joinToString(" · ")) }
+        }
+    }
+}
+
+@Composable fun KeyBlanksScreen(vm: AppViewModel, vehicleId: Long) {
+    val list by vm.keyBlanks(vehicleId).collectAsStateWithLifecycle(emptyList())
+    Page("Key blanks") { LazyColumn(verticalArrangement = Arrangement.spacedBy(8.dp)) { items(list, key = { it.keyBlank.id }) { k ->
+        SourcedCard(k.source) { Text("Blank/keyway: ${k.keyBlank.blankKeyway}", fontWeight = FontWeight.Bold); Text("Transponder: ${k.keyBlank.transponderChip}"); Text("Remote: ${k.keyBlank.remoteFreq}") }
+    } } }
+}
+
+@Composable fun ProceduresScreen(vm: AppViewModel, vehicleId: Long) {
+    val list by vm.procedures(vehicleId).collectAsStateWithLifecycle(emptyList())
+    Page("Procedures") { LazyColumn(verticalArrangement = Arrangement.spacedBy(8.dp)) { items(list, key = { it.procedure.id }) { p ->
+        SourcedCard(p.source) { Text(p.procedure.title, fontWeight = FontWeight.Bold); Text("Tools: ${p.procedure.toolsRequired}"); Text(p.procedure.steps) }
+    } } }
+}
+
+@Composable fun OcrScreen() = Page("OCR scan") {
+    Text("TODO: OCR scanning (VIN plates, part-number labels) is not implemented yet.")
+    Text("Planned: CameraX + on-device ML Kit text recognition, results always shown for manual confirmation.")
+}

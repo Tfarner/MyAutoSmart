@@ -1,0 +1,950 @@
+{
+  "datasetVersion": 2,
+  "generatedDate": "2026-12-28",
+  "note": "Public-source documentation check only. Nothing here has been bench-tested by a locksmith yet. Always confirm with a meter and OEM wiring diagram.",
+  "sources": [
+    {
+      "id": "f150_315",
+      "sourceName": "Transpondery Ford catalog (F-150 2015-2020, HiTag Pro ID49 128-bit, 164-R8130 side-mill flip key 315 MHz, HU101); My Key Supply 2015-2022 F-Series flip key 164-R8130, 315 MHz, HU101; UHS Hardware HU101 49 HITAG-PRO 128-bit (F-150 2015-2020); Locksmith Keyless PCF7939 HITAG-PRO ID49 HU101 (F-150 2015-2020)",
+      "sourceUrl": "https://www.transpondery.com/transponder_catalog/ford_transponder_catalog.html | https://www.mykeysupply.com/product/ford-f-150-f-series-3-button/ | https://www.uhs-hardware.com/products/hu101-ford-transponder-key-128-bit-oem-chip-aftermarket | https://www.locksmithkeyless.com/products/2013-2021-ford-transponder-key-pcf7939pa-128-bits-chip-hu101-3",
+      "verificationStatus": "CROSS_VERIFIED",
+      "verifiedBy": "Cross-checked public sources (pending locksmith bench sign-off)",
+      "verifiedDate": "2026-12-28"
+    },
+    {
+      "id": "f150_902",
+      "sourceName": "Transpondery Ford catalog (F-150 2017-2020, 164-R8134, FCC N5F-A08TDA, 902 MHz, HU101); American Key Supply N5F-A08TDA flip key, F-150 2015-2023, 902 MHz, HU101, ID49; FCC ID N5F-A08TDA grant 902.375-903.425 MHz",
+      "sourceUrl": "https://www.transpondery.com/transponder_catalog/ford_transponder_catalog.html | https://www.americankeysupply.com/product/ford-2015-2023-4-btn-remote-flip-key-w-rs-n5f-a08tda-oem-refurb-no-logo-12430 | https://fccid.io/N5F-A08TDA",
+      "verificationStatus": "CROSS_VERIFIED",
+      "verifiedBy": "Cross-checked public sources (pending locksmith bench sign-off)",
+      "verifiedDate": "2026-12-28"
+    },
+    {
+      "id": "explorer_315",
+      "sourceName": "Transpondery Ford catalog (Explorer 2017-2022 Gen 5 PEPS smart key 315 MHz, ID49, HU101); My Key Supply 164-R8150 smart key, Explorer 2018-2022, 315 MHz, HU101; Locksmith Keyless PCF7939 HITAG-PRO ID49 HU101 (Explorer 2016-2023); Ilco 2021 reference (Explorer 2016-2021 service key HU101T, PCF7939PA)",
+      "sourceUrl": "https://www.transpondery.com/transponder_catalog/ford_transponder_catalog.html | https://www.mykeysupply.com/product/2017-2020-ford-4-button-smart-key/ | https://www.locksmithkeyless.com/products/2013-2021-ford-transponder-key-pcf7939pa-128-bits-chip-hu101-3 | https://cdn.shopify.com/s/files/1/0839/9519/files/dwn-auto-truck-key-blank-reference.pdf?v=1616452169",
+      "verificationStatus": "CROSS_VERIFIED",
+      "verifiedBy": "Cross-checked public sources (pending locksmith bench sign-off)",
+      "verifiedDate": "2026-12-28"
+    },
+    {
+      "id": "explorer_868",
+      "sourceName": "Transpondery Ford catalog (Explorer 2016-2017 smart key 868 MHz, ID49, HU101) — Needs a second source for the 868 MHz Explorer smart key",
+      "sourceUrl": "https://www.transpondery.com/transponder_catalog/ford_transponder_catalog.html",
+      "verificationStatus": "SINGLE_SOURCE",
+      "verifiedBy": "Single public source only (pending second source and locksmith bench sign-off)",
+      "verifiedDate": "2026-12-28"
+    },
+    {
+      "id": "escape_keys",
+      "sourceName": "Transpondery Ford catalog (Escape 2013-2019, Texas Crypto 2 DST80 ID63-6F 80-bit, FCC OUCD6000022, 315 MHz, HU101); Locksmith Keyless 2013-2019 Ford key fob OUCD6000022, Escape 2013-2019, 315 MHz, Texas 4D63 80-bit, HU101",
+      "sourceUrl": "https://www.transpondery.com/transponder_catalog/ford_transponder_catalog.html | https://www.locksmithkeyless.com/products/2013-2019-ford-remote-key-3b-fcc-oucd6000022-hu101",
+      "verificationStatus": "CROSS_VERIFIED",
+      "verifiedBy": "Cross-checked public sources (pending locksmith bench sign-off)",
+      "verifiedDate": "2026-12-28"
+    },
+    {
+      "id": "mustang_id49",
+      "sourceName": "Transpondery Ford catalog (Mustang S550 2015-2017 and 2018-2022, HiTag Pro ID49, HU101); Ilco 2021 reference (Mustang 2015-2020 H128-PT, service key HU101T, PCF7939PA); Locksmith Keyless PCF7939 HITAG-PRO ID49, Mustang 2015-2024, HU101 — Blank and chip only",
+      "sourceUrl": "https://www.transpondery.com/transponder_catalog/ford_transponder_catalog.html | https://cdn.shopify.com/s/files/1/0839/9519/files/dwn-auto-truck-key-blank-reference.pdf?v=1616452169 | https://www.locksmithkeyless.com/products/2013-2021-ford-transponder-key-pcf7939pa-128-bits-chip-hu101-3",
+      "verificationStatus": "CROSS_VERIFIED",
+      "verifiedBy": "Cross-checked public sources (pending locksmith bench sign-off)",
+      "verifiedDate": "2026-12-28"
+    },
+    {
+      "id": "mustang_902",
+      "sourceName": "Transpondery Ford catalog (Mustang S550 2018-2022 smart key FCC M3N-A2C93142600, 902 MHz); Keyshop-Online 2017-2022 Mustang smart key M3N-A2C931426, 903 MHz, HU101, ID49 — Frequency listed as 902 MHz by Transpondery and 903 MHz by Keyshop-Online (same 902-928 MHz band channel)",
+      "sourceUrl": "https://www.transpondery.com/transponder_catalog/ford_transponder_catalog.html | https://keyshop-online.com/products/oem-ford-mustang-2017-2022-smart-key-5b-903mhz-hu101-id49-jr3t-15k601-bb",
+      "verificationStatus": "CROSS_VERIFIED",
+      "verifiedBy": "Cross-checked public sources (pending locksmith bench sign-off)",
+      "verifiedDate": "2026-12-28"
+    },
+    {
+      "id": "mustang_315",
+      "sourceName": "Transpondery Ford catalog (Mustang S550 2018-2022 smart key FCC M3N-A2C93142300, 315 MHz, HU101) — Needs a second source for the 315 MHz Mustang smart key",
+      "sourceUrl": "https://www.transpondery.com/transponder_catalog/ford_transponder_catalog.html",
+      "verificationStatus": "SINGLE_SOURCE",
+      "verifiedBy": "Single public source only (pending second source and locksmith bench sign-off)",
+      "verifiedDate": "2026-12-28"
+    },
+    {
+      "id": "gm_hu100",
+      "sourceName": "Ilco 2021 reference (Silverado 1500 2014-2021, Suburban/Tahoe 2015-2021, Sierra 2014-2021: B119-PT / HU100, service key HU100); UHS Hardware 2014-2021 GM emergency key HU100; Transpondery GMC catalog (Sierra 2014-2019 key blade HU100) — Caution: 2014 Silverado Classic SS stays on B111-PT (Ilco); match the code series",
+      "sourceUrl": "https://cdn.shopify.com/s/files/1/0839/9519/files/dwn-auto-truck-key-blank-reference.pdf?v=1616452169 | https://www.uhs-hardware.com/products/ekb-gm-1537 | https://www.transpondery.com/transponder_catalog/gmc_transponder_catalog.html",
+      "verificationStatus": "CROSS_VERIFIED",
+      "verifiedBy": "Cross-checked public sources (pending locksmith bench sign-off)",
+      "verifiedDate": "2026-12-28"
+    },
+    {
+      "id": "silverado_315",
+      "sourceName": "Transpondery GMC catalog (Sierra 2014-2019 FCC M3N32337100, 315 MHz); Executive Car Keys Silverado 2014-2019 remote M3N32337100 315 MHz; FCC ID M3N-32337100 grant 314.9 MHz — Applies to the M3N-32337100 remote/flip key; push-button-start variants not covered",
+      "sourceUrl": "https://www.transpondery.com/transponder_catalog/gmc_transponder_catalog.html | https://executivecarkeys.com/products/chevrolet-silverado-2014-2019-remote | https://fccid.io/M3N-32337100",
+      "verificationStatus": "CROSS_VERIFIED",
+      "verifiedBy": "Cross-checked public sources (pending locksmith bench sign-off)",
+      "verifiedDate": "2026-12-28"
+    },
+    {
+      "id": "silverado2019_key",
+      "sourceName": "American Key Supply Silverado 2019-2021 smart key HYQ1EA, 434 MHz, HU100; Keyshop-Online 2019-2021 Silverado smart key, 434 MHz, HU100, ID46; Transpondery Chevrolet catalog (Silverado 2019-2021 HYQ1EA, ID46E); FCC ID HYQ1EA grant 433.92 MHz",
+      "sourceUrl": "https://www.americankeysupply.com/product/chevrolet-silverado-2019-5-button-smart-key-w-tailgate-hyq1ea-oem-new | https://keyshop-online.com/products/aft-chevrolet-silverado-2019-2021-smart-key-5b-434mhz-hu100-id46 | https://www.transpondery.com/transponder_catalog/chevrolet_transponder_catalog.html | https://fccid.io/HYQ1EA",
+      "verificationStatus": "CROSS_VERIFIED",
+      "verifiedBy": "Cross-checked public sources (pending locksmith bench sign-off)",
+      "verifiedDate": "2026-12-28"
+    },
+    {
+      "id": "tahoe_key",
+      "sourceName": "Transpondery Chevrolet catalog (Tahoe/Suburban 2015-2020 HYQ1AA/HYQ1EA, ID46E); American Key Supply Suburban/Tahoe 2015-2020 smart key HYQ1AA, 315 MHz, HU100; Ilco 2021 reference (Suburban/Tahoe w/ prox emergency key B122; keyed B119-PT/HU100) — Ilco lists the proximity emergency key as B122 while AKS lists HU100 keyway; B122 vs HU100 relationship not verified — Blade naming differs: AKS lists HU100 keyway, Ilco lists proximity emergency key B122; relationship not verified",
+      "sourceUrl": "https://www.transpondery.com/transponder_catalog/chevrolet_transponder_catalog.html | https://www.americankeysupply.com/product/chevrolet-suburban-tahoe-2015-2020-6-btn-smart-key-hyq1aa-strattec | https://cdn.shopify.com/s/files/1/0839/9519/files/dwn-auto-truck-key-blank-reference.pdf?v=1616452169",
+      "verificationStatus": "SINGLE_SOURCE",
+      "verifiedBy": "Single public source only (pending second source and locksmith bench sign-off)",
+      "verifiedDate": "2026-12-28"
+    },
+    {
+      "id": "equinox_key",
+      "sourceName": "Transpondery Chevrolet catalog (Equinox 2018-2021 Hitag-2 Extended ID46E, HYQ4AA); Keyshop-Online Equinox 2014+ smart key HYQ4AA, 315 MHz, HU100, ID46",
+      "sourceUrl": "https://www.transpondery.com/transponder_catalog/chevrolet_transponder_catalog.html | https://keyshop-online.com/products/aft-chevrolet-equinox-2014-smart-key-5b-315mhz-hu100-id46-13584498",
+      "verificationStatus": "CROSS_VERIFIED",
+      "verifiedBy": "Cross-checked public sources (pending locksmith bench sign-off)",
+      "verifiedDate": "2026-12-28"
+    },
+    {
+      "id": "ram_1318_key",
+      "sourceName": "Transpondery Dodge catalog (Ram 2013-2018 FOBIK smart key FCC GQ4-54T, blade Y170, Hitag AES ID4A); Royal Key Supply Ram 2013-2018 smart key GQ4-54T, 433 MHz, test key Y159, chip Philips ID46 CHR; Auto Key Technology Ram 2013-2018 GQ4-54T 433 MHz, test key Y159; Ilco 2021 reference (Ram 2009-2018 dealer FOBIK/Y170-PT, emergency Y171-P, Philips 46); FCC ID GQ4-54T grant 433.9 MHz — Frequency 433 MHz and FCC GQ4-54T agree across sources, but blade naming (Y170 vs Y159) and chip (ID4A vs Philips ID46) are reported differently; confirm blade and chip before cutting/programming",
+      "sourceUrl": "https://www.transpondery.com/transponder_catalog/dodge_transponder_catalog.html | https://royalkeysupply.com/products/ram-new-oem-2013-2018-1500-5500-smart-key-3b-fccid-gq4-54t-pn-56046954ag | https://autokeytechnology.com/products/2013-2018-dodge-ram-4-button-smart-key-gq4-54t-56046956aa-oem | https://cdn.shopify.com/s/files/1/0839/9519/files/dwn-auto-truck-key-blank-reference.pdf?v=1616452169 | https://fccid.io/GQ4-54T",
+      "verificationStatus": "SINGLE_SOURCE",
+      "verifiedBy": "Single public source only (pending second source and locksmith bench sign-off)",
+      "verifiedDate": "2026-12-28"
+    },
+    {
+      "id": "ram_1922_key",
+      "sourceName": "Transpondery Dodge catalog (Ram 2019-2024 smart key FCC GQ4-76T, ID4A, blade SIP22/Y170); American Key Supply Ram 1500 2019-2024 smart key OHT-4882056, 433 MHz, keyway Y157/Y159 — Sources list different FCC IDs (GQ4-76T vs OHT-4882056) and different blade names (SIP22/Y170 vs Y157/Y159); 433 MHz confirmed only by AKS. Match the FCC ID printed on the original fob",
+      "sourceUrl": "https://www.transpondery.com/transponder_catalog/dodge_transponder_catalog.html | https://www.americankeysupply.com/product/ram-1500-pickup-2019-2024-4-btn-smart-key-w-start-oht-4882056-oem-new-12237",
+      "verificationStatus": "SINGLE_SOURCE",
+      "verifiedBy": "Single public source only (pending second source and locksmith bench sign-off)",
+      "verifiedDate": "2026-12-28"
+    },
+    {
+      "id": "jk_key",
+      "sourceName": "Transpondery Jeep catalog (Wrangler JK 2007-2018, ID46, FCC OHT692713AA, blade CY24/Y164); American Key Supply Jeep/Dodge 2007-2018 remote head key OHT692713AA, Wrangler 2007-2018, 315 MHz, Philips 46, keyway Y159; ADL Hardware Y164 chip 46, Silca CY24 / Ilco Y159, Wrangler 2007-2019; FCC ID OHT692713AA grant 315 MHz — Blade is sold as Y164 (Ilco/ADL product), CY24 (Silca) and Y159 (Ilco EZ / AKS test blade) - same Chrysler 8-cut family per ADL cross-reference",
+      "sourceUrl": "https://www.transpondery.com/transponder_catalog/jeep_transponder_catalog.html | https://www.americankeysupply.com/product/jeep-dodge-2007-2018-4-btn-remote-head-key-w-start-oht692713aa-oem-new-5415 | https://adlhardware.com/products/2004-2019-chrysler-dodge-jeep-transponder-key-y164-chip-46-aftermarket | https://fccid.io/OHT692713AA",
+      "verificationStatus": "CROSS_VERIFIED",
+      "verifiedBy": "Cross-checked public sources (pending locksmith bench sign-off)",
+      "verifiedDate": "2026-12-28"
+    },
+    {
+      "id": "jl_key",
+      "sourceName": "Transpondery Jeep catalog (Wrangler JL 2018-2026, Hitag AES ID4A, FCC OHT1130261, emergency blade SIP22); UHS Hardware 2018-2021 Wrangler flip key 68416782AA OHT1130261, 433 MHz, SIP22 — 433 MHz stated by UHS only; chip ID4A stated by Transpondery only",
+      "sourceUrl": "https://www.transpondery.com/transponder_catalog/jeep_transponder_catalog.html | https://www.uhs-hardware.com/products/2018-2021-jeep-wrangler-3-button-flip-key-pn-68416782aa-oht1130261-oem",
+      "verificationStatus": "SINGLE_SOURCE",
+      "verifiedBy": "Single public source only (pending second source and locksmith bench sign-off)",
+      "verifiedDate": "2026-12-28"
+    },
+    {
+      "id": "gc_key",
+      "sourceName": "Transpondery Jeep catalog (Grand Cherokee WK2 2014-2021, Hitag AES ID4A PCF7953, FCC M3N-40821302, emergency blade SIP22); American Key Supply Dodge/Jeep 2014-2022 smart key M3N-40821302, Grand Cherokee 2014-2021, 433 MHz, keyway Y159; Noble Key Supply M3N-40821302 433 MHz, test key Y159; Ilco 2021 reference (Grand Cherokee w/ prox 2014-2020 service key Y159 / emergency Y172); FCC ID M3N-40821302 grant 433.9 MHz — FCC M3N-40821302 and 433 MHz agree; emergency blade is reported as SIP22 (Transpondery) vs Y159/Y172 (AKS, Noble, Ilco). Confirm the insert from the original fob",
+      "sourceUrl": "https://www.transpondery.com/transponder_catalog/jeep_transponder_catalog.html | https://www.americankeysupply.com/product/dodge-jeep-2014-2022-5-button-smart-key-m3n-40821302-oem-refurb-no-logo | https://noblekeysupply.com/products/68143505-oem-rec | https://cdn.shopify.com/s/files/1/0839/9519/files/dwn-auto-truck-key-blank-reference.pdf?v=1616452169 | https://fccid.io/M3N-40821302",
+      "verificationStatus": "SINGLE_SOURCE",
+      "verifiedBy": "Single public source only (pending second source and locksmith bench sign-off)",
+      "verifiedDate": "2026-12-28"
+    },
+    {
+      "id": "charger_key",
+      "sourceName": "Transpondery Dodge catalog (Charger 2011-2023 / Challenger 2015-2023, Hitag AES ID4A, 433 MHz, blade Y170); Ilco 2021 reference (Charger 2011-2019, Challenger 2008-2019: service key Y159, emergency key Y172) — 433 MHz and ID4A from Transpondery only; blade reported as Y170 (Transpondery) vs Y159/Y172 (Ilco). Confirm before cutting",
+      "sourceUrl": "https://www.transpondery.com/transponder_catalog/dodge_transponder_catalog.html | https://cdn.shopify.com/s/files/1/0839/9519/files/dwn-auto-truck-key-blank-reference.pdf?v=1616452169",
+      "verificationStatus": "SINGLE_SOURCE",
+      "verifiedBy": "Single public source only (pending second source and locksmith bench sign-off)",
+      "verifiedDate": "2026-12-28"
+    },
+    {
+      "id": "e38_power_can",
+      "sourceName": "Custom ECM bench harness pinouts (E38 black connector: 20 constant, 19 ignition, 28 CAN H, 27 CAN L); EFILive Connections and Wiring Reference (E38 Black 20 unswitched, Black 19 switched, Black 28 CAN+, Black 27 CAN-); lt1swap E38 connector pinouts (X1 black: 19 ignition, 20 battery, 27 GMLAN-, 28 GMLAN+)",
+      "sourceUrl": "https://www.customecm.com/tune-file-repo-and-info-here/bench-harness-pinouts | https://download.efilive.com/Tutorials/PDF/Connections%20and%20Wiring%20Reference.pdf | https://lt1swap.com/E38%20ECM%20Connector%20Pinouts.htm",
+      "verificationStatus": "CROSS_VERIFIED",
+      "verifiedBy": "Cross-checked public sources (pending locksmith bench sign-off)",
+      "verifiedDate": "2026-12-28"
+    },
+    {
+      "id": "e38_ground",
+      "sourceName": "lt1swap E38 connector pinouts (X1 black pin 73 BK/WH circuit 451 Ground); Rywire LS3 E38 ECU pinout sheet (73-pin black E38, pin 73 Ground) — Bench guides Custom ECM and EFILive instead use black pin 13 as 'ground'; lt1swap/Rywire list pin 13 as a sensor low reference, so pin 13 is NOT listed here",
+      "sourceUrl": "https://lt1swap.com/E38%20ECM%20Connector%20Pinouts.htm | http://blog.rywire.com/wp-content/uploads/LS3-E38-ECU-Pinout-Sheet1.pdf",
+      "verificationStatus": "CROSS_VERIFIED",
+      "verifiedBy": "Cross-checked public sources (pending locksmith bench sign-off)",
+      "verifiedDate": "2026-12-28"
+    },
+    {
+      "id": "e92_x1",
+      "sourceName": "LS1Tech 2014 L83 E92 pinout images (X1 blue: 51 Run/Crank ignition 1, 52 battery positive, 39 GMLAN (+)(1), 40 GMLAN (-)(1)); lt1swap 2015 L83 ECM X1 pinouts (same); HP Tuners E92 bench harness thread (X1 blue: 52 battery, 51 switched ignition, 39 CAN+, 40 CAN-); Custom ECM bench pinouts (E92 blue plug: 52 constant, 51 ignition, 39 CAN H, 40 CAN L)",
+      "sourceUrl": "https://ls1tech.com/forums/conversions-swaps/1814264-2014-l83-5-3-direct-injection-e92-ecm-pin-outs.html | https://lt1swap.com/gen5/2015_L83_ECM_X1_PINOUTS.pdf | https://forum.hptuners.com/showthread.php?89438-E92-Bench-Harness | https://www.customecm.com/tune-file-repo-and-info-here/bench-harness-pinouts",
+      "verificationStatus": "CROSS_VERIFIED",
+      "verifiedBy": "Cross-checked public sources (pending locksmith bench sign-off)",
+      "verifiedDate": "2026-12-28"
+    },
+    {
+      "id": "e92_ground",
+      "sourceName": "LS1Tech 2014 L83 E92 pinout image (X3 gray pin 73 BK/WH circuit 451 Signal Ground); lt1swap 2015 L83 ECM X3 pinouts (pin 73 BK/WH 451 Signal Ground) — Custom ECM bench diagram uses X1 blue pin 22 as 'ground', but LS1Tech/lt1swap list X1-22 as A/C pressure sensor low reference and HP Tuners users report it fails bench flashing; pin 22 is NOT listed. lt1swap also lists X2 pin 73 as signal ground",
+      "sourceUrl": "https://ls1tech.com/forums/conversions-swaps/1814264-2014-l83-5-3-direct-injection-e92-ecm-pin-outs.html | https://lt1swap.com/gen5/2015_L83_ECM_X3_PINOUTS.pdf",
+      "verificationStatus": "CROSS_VERIFIED",
+      "verifiedBy": "Cross-checked public sources (pending locksmith bench sign-off)",
+      "verifiedDate": "2026-12-28"
+    },
+    {
+      "id": "gpec_pins",
+      "sourceName": "Custom ECM bench harness pinouts (GPEC2 & GPEC2A: 96 constant, 23 ignition, 72 ground, 57 CAN H, 33 CAN L); AutoElectronics101 GPEC2 ECUs (BAT 96, RUN 23/75, GND 72, CAN+ 57, CAN- 33); OBDexpress OBDSTAR DC706 GPEC2A (A-pin 96/23/75 12V, 72 GND, 57 CAN H, 33 CAN L) — Connector colour is reported inconsistently (Custom ECM 'white', AutoElectronics101 'gray'); identify the connector by its pin numbering",
+      "sourceUrl": "https://www.customecm.com/tune-file-repo-and-info-here/bench-harness-pinouts | https://autoelectronics101.com/index.php/bench-connections/chrysler-dodge-jeep/gpec2-ecus | http://blog.obdexpress.co.uk/2024/06/05/chrysler-continental-gpec2a-ecu-read-and-write-with-obdstar-dc706/",
+      "verificationStatus": "CROSS_VERIFIED",
+      "verifiedBy": "Cross-checked public sources (pending locksmith bench sign-off)",
+      "verifiedDate": "2026-12-28"
+    },
+    {
+      "id": "ford_tricore",
+      "sourceName": "Custom ECM bench harness pinouts (Ford Tricore Continental: 99 constant, 64 ignition, 100 ground, 75 CAN H, 76 CAN L); rusefi wiki 2016 Ford Mustang 5.0 PCM pinout, connector C175B (99 VPWR, 64 ignition supply, 100 PWRGND, 75 HS1 CAN+, 76 HS1 CAN-) — Applies to the Continental Tricore PCM; other F-150/Explorer/Escape PCM families have different pinouts and are not included",
+      "sourceUrl": "https://www.customecm.com/tune-file-repo-and-info-here/bench-harness-pinouts | https://github.com/rusefi/rusefi/wiki/2016-Ford-Mustang-5.0-PCM-pinout",
+      "verificationStatus": "CROSS_VERIFIED",
+      "verifiedBy": "Cross-checked public sources (pending locksmith bench sign-off)",
+      "verifiedDate": "2026-12-28"
+    },
+    {
+      "id": "ford_pats",
+      "sourceName": "Snap-on Diagnostics Quick Tip: Ford PATS Key Programming (security access takes 10 minutes; minimum two keys after erase) — Needs a second source; procedure shown on a scan tool, vehicle/year not stated",
+      "sourceUrl": "https://www.snapon.com/Diagnostics/US/KB/Ford-PATS-Key-Programming.htm",
+      "verificationStatus": "SINGLE_SOURCE",
+      "verifiedBy": "Single public source only (pending second source and locksmith bench sign-off)",
+      "verifiedDate": "2026-12-28"
+    },
+    {
+      "id": "gm_onboard",
+      "sourceName": "2014 Chevrolet Silverado owner manual (GM), Keys: programming with a recognized key and without a recognized key (~30 minutes, 10-minute waits) — Owner-manual procedure for keyed (non push-button) trucks; needs a second source for 1500 applicability",
+      "sourceUrl": "https://experience.gm.com/ownercenter/content/dam/gmownercenter/gmna/dynamic/manuals/2014/chevrolet/silverado_3500hd/2014_chevrolet_silverado_owners.pdf",
+      "verificationStatus": "SINGLE_SOURCE",
+      "verifiedBy": "Single public source only (pending second source and locksmith bench sign-off)",
+      "verifiedDate": "2026-12-28"
+    },
+    {
+      "id": "fca_sgw",
+      "sourceName": "AE Tools FCA Security Gateway bypass guide; KeyMart USA Ram 1500 2018+ secure gateway; N2 Speed GPEC unlock guide (SGW added by FCA on 2018+ vehicles)",
+      "sourceUrl": "https://knowledgebase.aetools.us/how-to-get-past-the-gateway-on-chrysler-vehicles-using-autel | https://keymartus.com/blog/ram-1500-secure-gateway-key-programming/ | https://n2speed.com/gpec-pcm-unlock-guide/",
+      "verificationStatus": "CROSS_VERIFIED",
+      "verifiedBy": "Cross-checked public sources (pending locksmith bench sign-off)",
+      "verifiedDate": "2026-12-28"
+    }
+  ],
+  "vehicles": [
+    {
+      "make": "Ford",
+      "model": "F-150",
+      "yearFrom": 2015,
+      "yearTo": 2020,
+      "modules": [],
+      "keyBlanks": [
+        {
+          "blankKeyway": "HU101",
+          "transponderChip": "NXP Hitag Pro ID49 / PCF7939PA (128-bit)",
+          "remoteFreq": "315 MHz (side-mill flip key, 164-R8130)",
+          "source": "f150_315"
+        },
+        {
+          "blankKeyway": "HU101",
+          "transponderChip": "NXP Hitag Pro ID49 (128-bit)",
+          "remoteFreq": "902 MHz (flip key FCC N5F-A08TDA, 164-R8134; listed 2017-2020)",
+          "source": "f150_902"
+        }
+      ],
+      "procedures": [
+        {
+          "title": "Ford PATS scan-tool security access (general)",
+          "toolsRequired": "Scan tool with Ford PATS functions (e.g. Snap-on); correct transponder key for the vehicle",
+          "steps": "1. In the scan tool open the PATS anti-theft functions and start Security Access.\n2. Security access takes 10 minutes; wait for the timer to finish.\n3. Options include spare-key programming enable/disable, erase all keys, key count and program additional key.\n4. If all keys are erased, at least two keys must be programmed before the vehicle will start.\n5. Keys can look identical but carry different transponder chips; confirm the chip type for the vehicle.",
+          "source": "ford_pats"
+        }
+      ]
+    },
+    {
+      "make": "Ford",
+      "model": "Explorer",
+      "yearFrom": 2016,
+      "yearTo": 2022,
+      "modules": [],
+      "keyBlanks": [
+        {
+          "blankKeyway": "HU101",
+          "transponderChip": "NXP Hitag Pro ID49 (128-bit)",
+          "remoteFreq": "315 MHz (Gen 5 PEPS smart key; listed 2017-2022)",
+          "source": "explorer_315"
+        },
+        {
+          "blankKeyway": "HU101",
+          "transponderChip": "NXP Hitag Pro ID49 (128-bit)",
+          "remoteFreq": "868 MHz (smart key; listed 2016-2017)",
+          "source": "explorer_868"
+        }
+      ],
+      "procedures": [
+        {
+          "title": "Ford PATS scan-tool security access (general)",
+          "toolsRequired": "Scan tool with Ford PATS functions (e.g. Snap-on); correct transponder key for the vehicle",
+          "steps": "1. In the scan tool open the PATS anti-theft functions and start Security Access.\n2. Security access takes 10 minutes; wait for the timer to finish.\n3. Options include spare-key programming enable/disable, erase all keys, key count and program additional key.\n4. If all keys are erased, at least two keys must be programmed before the vehicle will start.\n5. Keys can look identical but carry different transponder chips; confirm the chip type for the vehicle.",
+          "source": "ford_pats"
+        }
+      ]
+    },
+    {
+      "make": "Ford",
+      "model": "Escape",
+      "yearFrom": 2013,
+      "yearTo": 2019,
+      "modules": [],
+      "keyBlanks": [
+        {
+          "blankKeyway": "HU101",
+          "transponderChip": "Texas Crypto 2 / DST80, ID63 (4D63) 80-bit",
+          "remoteFreq": "315 MHz (remote key FCC OUCD6000022)",
+          "source": "escape_keys"
+        }
+      ],
+      "procedures": [
+        {
+          "title": "Ford PATS scan-tool security access (general)",
+          "toolsRequired": "Scan tool with Ford PATS functions (e.g. Snap-on); correct transponder key for the vehicle",
+          "steps": "1. In the scan tool open the PATS anti-theft functions and start Security Access.\n2. Security access takes 10 minutes; wait for the timer to finish.\n3. Options include spare-key programming enable/disable, erase all keys, key count and program additional key.\n4. If all keys are erased, at least two keys must be programmed before the vehicle will start.\n5. Keys can look identical but carry different transponder chips; confirm the chip type for the vehicle.",
+          "source": "ford_pats"
+        }
+      ]
+    },
+    {
+      "make": "Ford",
+      "model": "Mustang",
+      "yearFrom": 2015,
+      "yearTo": 2020,
+      "modules": [
+        {
+          "type": "PCM (Continental Tricore)",
+          "partNumbers": "Not recorded",
+          "locationNotes": "Ford Continental Tricore PCM, body connector C175B (per rusefi, 2016 Mustang 5.0L). Other Ford PCM families differ. Bench pinout only.",
+          "pins": [
+            {
+              "connector": "C175B",
+              "pinNumber": "99",
+              "function": "B_PLUS",
+              "wireColor": "BLU (rusefi, 2016 Mustang 5.0)",
+              "notes": "VPWR PCM power supply (from PCM power relay).",
+              "source": "ford_tricore"
+            },
+            {
+              "connector": "C175B",
+              "pinNumber": "64",
+              "function": "IGNITION",
+              "wireColor": "YEL/VIO (rusefi, 2016 Mustang 5.0)",
+              "notes": "Ignition supply (ISP-R).",
+              "source": "ford_tricore"
+            },
+            {
+              "connector": "C175B",
+              "pinNumber": "100",
+              "function": "GROUND",
+              "wireColor": "BLK/YEL (rusefi, 2016 Mustang 5.0)",
+              "notes": "PCM power ground. Pins 102/103 are also power grounds (rusefi).",
+              "source": "ford_tricore"
+            },
+            {
+              "connector": "C175B",
+              "pinNumber": "75",
+              "function": "CAN_H",
+              "wireColor": "WHT/BLU (rusefi, 2016 Mustang 5.0)",
+              "notes": "HS1 CAN+ (OBD2 pin 6).",
+              "source": "ford_tricore"
+            },
+            {
+              "connector": "C175B",
+              "pinNumber": "76",
+              "function": "CAN_L",
+              "wireColor": "WHT (rusefi, 2016 Mustang 5.0)",
+              "notes": "HS1 CAN- (OBD2 pin 14).",
+              "source": "ford_tricore"
+            }
+          ]
+        }
+      ],
+      "keyBlanks": [
+        {
+          "blankKeyway": "HU101 (Ilco H128-PT)",
+          "transponderChip": "NXP Hitag Pro ID49 / PCF7939PA (128-bit)",
+          "remoteFreq": "Varies by key type - see rows below",
+          "source": "mustang_id49"
+        },
+        {
+          "blankKeyway": "HU101",
+          "transponderChip": "NXP Hitag Pro ID49 (128-bit)",
+          "remoteFreq": "902/903 MHz (smart key; listed 2017/2018-2022)",
+          "source": "mustang_902"
+        },
+        {
+          "blankKeyway": "HU101",
+          "transponderChip": "NXP Hitag Pro ID49 (128-bit)",
+          "remoteFreq": "315 MHz (smart key; listed 2018-2022)",
+          "source": "mustang_315"
+        }
+      ],
+      "procedures": [
+        {
+          "title": "Ford PATS scan-tool security access (general)",
+          "toolsRequired": "Scan tool with Ford PATS functions (e.g. Snap-on); correct transponder key for the vehicle",
+          "steps": "1. In the scan tool open the PATS anti-theft functions and start Security Access.\n2. Security access takes 10 minutes; wait for the timer to finish.\n3. Options include spare-key programming enable/disable, erase all keys, key count and program additional key.\n4. If all keys are erased, at least two keys must be programmed before the vehicle will start.\n5. Keys can look identical but carry different transponder chips; confirm the chip type for the vehicle.",
+          "source": "ford_pats"
+        }
+      ]
+    },
+    {
+      "make": "Chevrolet/GMC",
+      "model": "Silverado 1500 / Sierra 1500",
+      "yearFrom": 2014,
+      "yearTo": 2018,
+      "modules": [
+        {
+          "type": "ECM (E92)",
+          "partNumbers": "Not recorded",
+          "locationNotes": "GM E92 ECM (K20), e.g. 2014-2017 Silverado/Sierra gas engines. X1 = blue connector; X3 = gray connector. Bench pinout only.",
+          "pins": [
+            {
+              "connector": "X1 Blue",
+              "pinNumber": "52",
+              "function": "B_PLUS",
+              "wireColor": "RD/BN",
+              "notes": "Battery positive voltage, circuit 440.",
+              "source": "e92_x1"
+            },
+            {
+              "connector": "X1 Blue",
+              "pinNumber": "51",
+              "function": "IGNITION",
+              "wireColor": "VT/L-GN",
+              "notes": "Run/Crank ignition 1 voltage, circuit 439.",
+              "source": "e92_x1"
+            },
+            {
+              "connector": "X3 Gray",
+              "pinNumber": "73",
+              "function": "GROUND",
+              "wireColor": "BK/WH",
+              "notes": "Signal ground, circuit 451. Do NOT use X1 pin 22 (A/C pressure sensor low reference).",
+              "source": "e92_ground"
+            },
+            {
+              "connector": "X1 Blue",
+              "pinNumber": "39",
+              "function": "CAN_H",
+              "wireColor": "D-BU",
+              "notes": "High speed GMLAN serial data (+) (1), circuit 2500 (OBD2 pin 6).",
+              "source": "e92_x1"
+            },
+            {
+              "connector": "X1 Blue",
+              "pinNumber": "40",
+              "function": "CAN_L",
+              "wireColor": "WH",
+              "notes": "High speed GMLAN serial data (-) (1), circuit 2501 (OBD2 pin 14).",
+              "source": "e92_x1"
+            }
+          ]
+        }
+      ],
+      "keyBlanks": [
+        {
+          "blankKeyway": "HU100 (Ilco B119-PT); 2014 Silverado Classic SS uses B111-PT",
+          "transponderChip": "Hitag 2 Extended ID46E (PCF7937E/PCF7952E)",
+          "remoteFreq": "See next row for remote frequency",
+          "source": "gm_hu100"
+        },
+        {
+          "blankKeyway": "HU100 (flip/remote key)",
+          "transponderChip": "Not stated by these sources",
+          "remoteFreq": "315 MHz (M3N-32337100 remote/flip key)",
+          "source": "silverado_315"
+        }
+      ],
+      "procedures": [
+        {
+          "title": "GM keyed-ignition on-board key programming (owner manual)",
+          "toolsRequired": "None for on-board procedure (keyed ignition vehicles)",
+          "steps": "With a recognized key: 1. Insert the programmed key, turn to ON/RUN. 2. Turn to LOCK/OFF and remove it. 3. Insert the new key and turn to ON/RUN within five seconds; the security light turns off when programmed.\nWithout a recognized key: about 30 minutes. Insert new key, turn ON/RUN, wait 10 minutes until the security light turns off, turn LOCK/OFF; repeat two more times; after the third time turn ON/RUN. Previously known keys no longer work. Up to eight keys.",
+          "source": "gm_onboard"
+        }
+      ]
+    },
+    {
+      "make": "Chevrolet/GMC",
+      "model": "Silverado 1500 / Sierra 1500",
+      "yearFrom": 2019,
+      "yearTo": 2021,
+      "modules": [],
+      "keyBlanks": [
+        {
+          "blankKeyway": "HU100 (emergency blade)",
+          "transponderChip": "Hitag 2 Extended ID46E",
+          "remoteFreq": "433/434 MHz (smart key HYQ1EA; FCC grant 433.92 MHz)",
+          "source": "silverado2019_key"
+        }
+      ],
+      "procedures": []
+    },
+    {
+      "make": "Chevrolet",
+      "model": "Tahoe / Suburban",
+      "yearFrom": 2015,
+      "yearTo": 2020,
+      "modules": [],
+      "keyBlanks": [
+        {
+          "blankKeyway": "HU100 (AKS keyway; Ilco lists proximity emergency key B122 and keyed B119-PT/HU100)",
+          "transponderChip": "Hitag 2 Extended ID46E",
+          "remoteFreq": "315 MHz (smart key HYQ1AA)",
+          "source": "tahoe_key"
+        }
+      ],
+      "procedures": []
+    },
+    {
+      "make": "Chevrolet",
+      "model": "Equinox",
+      "yearFrom": 2018,
+      "yearTo": 2021,
+      "modules": [],
+      "keyBlanks": [
+        {
+          "blankKeyway": "HU100 (emergency/test blade)",
+          "transponderChip": "Hitag 2 Extended ID46E",
+          "remoteFreq": "315 MHz (smart key HYQ4AA)",
+          "source": "equinox_key"
+        }
+      ],
+      "procedures": []
+    },
+    {
+      "make": "Chevrolet/GMC",
+      "model": "Silverado / Sierra (GMT900, E38 ECM)",
+      "yearFrom": 2007,
+      "yearTo": 2013,
+      "modules": [
+        {
+          "type": "ECM (E38)",
+          "partNumbers": "Not recorded",
+          "locationNotes": "GM E38 ECM, black 73-way connector (X1/J1). GMFlash lists the E38 for 2007-2013 Silverado/Sierra (https://gmflash.com/e38-pcm, single source). Confirm the ECM label says E38 before using. Bench pinout only. No key data recorded for this entry.",
+          "pins": [
+            {
+              "connector": "Black (X1)",
+              "pinNumber": "20",
+              "function": "B_PLUS",
+              "wireColor": "Wire colour varies by harness/application; not cross-verified",
+              "notes": "12V unswitched battery power (EFILive: 12V unswitched).",
+              "source": "e38_power_can"
+            },
+            {
+              "connector": "Black (X1)",
+              "pinNumber": "19",
+              "function": "IGNITION",
+              "wireColor": "Wire colour varies by harness/application; not cross-verified",
+              "notes": "12V switched ignition (Ignition 1 voltage).",
+              "source": "e38_power_can"
+            },
+            {
+              "connector": "Black (X1)",
+              "pinNumber": "73",
+              "function": "GROUND",
+              "wireColor": "BK/WH (lt1swap, 2008 5.3L harness)",
+              "notes": "Power ground, circuit 451. Do NOT substitute pin 13: it is a sensor low reference.",
+              "source": "e38_ground"
+            },
+            {
+              "connector": "Black (X1)",
+              "pinNumber": "28",
+              "function": "CAN_H",
+              "wireColor": "Wire colour varies by harness/application; not cross-verified",
+              "notes": "High speed GMLAN (+) (OBD2 pin 6).",
+              "source": "e38_power_can"
+            },
+            {
+              "connector": "Black (X1)",
+              "pinNumber": "27",
+              "function": "CAN_L",
+              "wireColor": "Wire colour varies by harness/application; not cross-verified",
+              "notes": "High speed GMLAN (-) (OBD2 pin 14).",
+              "source": "e38_power_can"
+            }
+          ]
+        }
+      ],
+      "keyBlanks": [],
+      "procedures": []
+    },
+    {
+      "make": "Ram",
+      "model": "1500",
+      "yearFrom": 2013,
+      "yearTo": 2018,
+      "modules": [
+        {
+          "type": "PCM (GPEC2 / GPEC2A)",
+          "partNumbers": "Not recorded",
+          "locationNotes": "FCA/Stellantis Continental GPEC2/GPEC2A PCM. Custom ECM states GPEC2 and GPEC2A share this bench pinout. Confirm the controller on the label; some later JL/Ram trucks use GPEC5 (not covered). Connector colour reported inconsistently.",
+          "pins": [
+            {
+              "connector": "PCM conn. A",
+              "pinNumber": "96",
+              "function": "B_PLUS",
+              "wireColor": "Not recorded",
+              "notes": "12V constant / battery.",
+              "source": "gpec_pins"
+            },
+            {
+              "connector": "PCM conn. A",
+              "pinNumber": "23",
+              "function": "IGNITION",
+              "wireColor": "Not recorded",
+              "notes": "12V ignition / RUN. Pin 75 is an ASD-supply 12V feed (AutoElectronics101, OBDexpress).",
+              "source": "gpec_pins"
+            },
+            {
+              "connector": "PCM conn. A",
+              "pinNumber": "72",
+              "function": "GROUND",
+              "wireColor": "Not recorded",
+              "notes": "Ground.",
+              "source": "gpec_pins"
+            },
+            {
+              "connector": "PCM conn. A",
+              "pinNumber": "57",
+              "function": "CAN_H",
+              "wireColor": "Not recorded",
+              "notes": "CAN+ (OBD2 pin 6).",
+              "source": "gpec_pins"
+            },
+            {
+              "connector": "PCM conn. A",
+              "pinNumber": "33",
+              "function": "CAN_L",
+              "wireColor": "Not recorded",
+              "notes": "CAN- (OBD2 pin 14).",
+              "source": "gpec_pins"
+            }
+          ]
+        }
+      ],
+      "keyBlanks": [
+        {
+          "blankKeyway": "Emergency blade reported as Y170 (Transpondery/Ilco) or Y159 (Royal/Auto Key) - confirm",
+          "transponderChip": "Reported as Hitag AES ID4A (Transpondery) or Philips ID46 (Royal/Ilco) - confirm",
+          "remoteFreq": "433 MHz (smart key FCC GQ4-54T; FCC grant 433.9 MHz)",
+          "source": "ram_1318_key"
+        }
+      ],
+      "procedures": [
+        {
+          "title": "FCA Secure Gateway (SGW) access required (2018 model year)",
+          "toolsRequired": "SGW bypass cable (12+8) or AutoAuth-registered scan tool (e.g. Autel)",
+          "steps": "1. On 2018+ FCA/Stellantis vehicles the SGW sits between the OBD-II port and the CAN buses and blocks write functions such as key programming.\n2. Either authenticate through AutoAuth (FCA-approved; account and tool registration required), or\n3. Locate the SGW (usually under the dash), unplug its two connectors and connect them through a 12+8 bypass cable, then connect the tool to the cable.\n4. If the tool reads but cannot write, check gateway access first.",
+          "source": "fca_sgw"
+        }
+      ]
+    },
+    {
+      "make": "Ram",
+      "model": "1500",
+      "yearFrom": 2019,
+      "yearTo": 2022,
+      "modules": [
+        {
+          "type": "PCM (GPEC2 / GPEC2A)",
+          "partNumbers": "Not recorded",
+          "locationNotes": "FCA/Stellantis Continental GPEC2/GPEC2A PCM. Custom ECM states GPEC2 and GPEC2A share this bench pinout. Confirm the controller on the label; some later JL/Ram trucks use GPEC5 (not covered). Connector colour reported inconsistently.",
+          "pins": [
+            {
+              "connector": "PCM conn. A",
+              "pinNumber": "96",
+              "function": "B_PLUS",
+              "wireColor": "Not recorded",
+              "notes": "12V constant / battery.",
+              "source": "gpec_pins"
+            },
+            {
+              "connector": "PCM conn. A",
+              "pinNumber": "23",
+              "function": "IGNITION",
+              "wireColor": "Not recorded",
+              "notes": "12V ignition / RUN. Pin 75 is an ASD-supply 12V feed (AutoElectronics101, OBDexpress).",
+              "source": "gpec_pins"
+            },
+            {
+              "connector": "PCM conn. A",
+              "pinNumber": "72",
+              "function": "GROUND",
+              "wireColor": "Not recorded",
+              "notes": "Ground.",
+              "source": "gpec_pins"
+            },
+            {
+              "connector": "PCM conn. A",
+              "pinNumber": "57",
+              "function": "CAN_H",
+              "wireColor": "Not recorded",
+              "notes": "CAN+ (OBD2 pin 6).",
+              "source": "gpec_pins"
+            },
+            {
+              "connector": "PCM conn. A",
+              "pinNumber": "33",
+              "function": "CAN_L",
+              "wireColor": "Not recorded",
+              "notes": "CAN- (OBD2 pin 14).",
+              "source": "gpec_pins"
+            }
+          ]
+        }
+      ],
+      "keyBlanks": [
+        {
+          "blankKeyway": "Reported as SIP22/Y170 (Transpondery) or Y157/Y159 (AKS) - confirm",
+          "transponderChip": "Hitag AES ID4A (Transpondery)",
+          "remoteFreq": "433 MHz (AKS, smart key OHT-4882056)",
+          "source": "ram_1922_key"
+        }
+      ],
+      "procedures": [
+        {
+          "title": "FCA Secure Gateway (SGW) access required (2019-2022)",
+          "toolsRequired": "SGW bypass cable (12+8) or AutoAuth-registered scan tool (e.g. Autel)",
+          "steps": "1. On 2018+ FCA/Stellantis vehicles the SGW sits between the OBD-II port and the CAN buses and blocks write functions such as key programming.\n2. Either authenticate through AutoAuth (FCA-approved; account and tool registration required), or\n3. Locate the SGW (usually under the dash), unplug its two connectors and connect them through a 12+8 bypass cable, then connect the tool to the cable.\n4. If the tool reads but cannot write, check gateway access first.",
+          "source": "fca_sgw"
+        }
+      ]
+    },
+    {
+      "make": "Jeep",
+      "model": "Wrangler (JK)",
+      "yearFrom": 2007,
+      "yearTo": 2018,
+      "modules": [],
+      "keyBlanks": [
+        {
+          "blankKeyway": "Y164 / CY24 / Y159 (Chrysler 8-cut)",
+          "transponderChip": "Philips Crypto 2 / Hitag 2 ID46",
+          "remoteFreq": "315 MHz (remote head key FCC OHT692713AA)",
+          "source": "jk_key"
+        }
+      ],
+      "procedures": []
+    },
+    {
+      "make": "Jeep",
+      "model": "Wrangler (JL)",
+      "yearFrom": 2018,
+      "yearTo": 2021,
+      "modules": [
+        {
+          "type": "PCM (GPEC2 / GPEC2A)",
+          "partNumbers": "Not recorded",
+          "locationNotes": "FCA/Stellantis Continental GPEC2/GPEC2A PCM. Custom ECM states GPEC2 and GPEC2A share this bench pinout. Confirm the controller on the label; some later JL/Ram trucks use GPEC5 (not covered). Connector colour reported inconsistently.",
+          "pins": [
+            {
+              "connector": "PCM conn. A",
+              "pinNumber": "96",
+              "function": "B_PLUS",
+              "wireColor": "Not recorded",
+              "notes": "12V constant / battery.",
+              "source": "gpec_pins"
+            },
+            {
+              "connector": "PCM conn. A",
+              "pinNumber": "23",
+              "function": "IGNITION",
+              "wireColor": "Not recorded",
+              "notes": "12V ignition / RUN. Pin 75 is an ASD-supply 12V feed (AutoElectronics101, OBDexpress).",
+              "source": "gpec_pins"
+            },
+            {
+              "connector": "PCM conn. A",
+              "pinNumber": "72",
+              "function": "GROUND",
+              "wireColor": "Not recorded",
+              "notes": "Ground.",
+              "source": "gpec_pins"
+            },
+            {
+              "connector": "PCM conn. A",
+              "pinNumber": "57",
+              "function": "CAN_H",
+              "wireColor": "Not recorded",
+              "notes": "CAN+ (OBD2 pin 6).",
+              "source": "gpec_pins"
+            },
+            {
+              "connector": "PCM conn. A",
+              "pinNumber": "33",
+              "function": "CAN_L",
+              "wireColor": "Not recorded",
+              "notes": "CAN- (OBD2 pin 14).",
+              "source": "gpec_pins"
+            }
+          ]
+        }
+      ],
+      "keyBlanks": [
+        {
+          "blankKeyway": "SIP22 (emergency blade)",
+          "transponderChip": "Hitag AES ID4A (Transpondery)",
+          "remoteFreq": "433 MHz (UHS, FCC OHT1130261) - single source",
+          "source": "jl_key"
+        }
+      ],
+      "procedures": [
+        {
+          "title": "FCA Secure Gateway (SGW) access required (2018-2021)",
+          "toolsRequired": "SGW bypass cable (12+8) or AutoAuth-registered scan tool (e.g. Autel)",
+          "steps": "1. On 2018+ FCA/Stellantis vehicles the SGW sits between the OBD-II port and the CAN buses and blocks write functions such as key programming.\n2. Either authenticate through AutoAuth (FCA-approved; account and tool registration required), or\n3. Locate the SGW (usually under the dash), unplug its two connectors and connect them through a 12+8 bypass cable, then connect the tool to the cable.\n4. If the tool reads but cannot write, check gateway access first.",
+          "source": "fca_sgw"
+        }
+      ]
+    },
+    {
+      "make": "Jeep",
+      "model": "Grand Cherokee (WK2)",
+      "yearFrom": 2014,
+      "yearTo": 2021,
+      "modules": [
+        {
+          "type": "PCM (GPEC2 / GPEC2A)",
+          "partNumbers": "Not recorded",
+          "locationNotes": "FCA/Stellantis Continental GPEC2/GPEC2A PCM. Custom ECM states GPEC2 and GPEC2A share this bench pinout. Confirm the controller on the label; some later JL/Ram trucks use GPEC5 (not covered). Connector colour reported inconsistently.",
+          "pins": [
+            {
+              "connector": "PCM conn. A",
+              "pinNumber": "96",
+              "function": "B_PLUS",
+              "wireColor": "Not recorded",
+              "notes": "12V constant / battery.",
+              "source": "gpec_pins"
+            },
+            {
+              "connector": "PCM conn. A",
+              "pinNumber": "23",
+              "function": "IGNITION",
+              "wireColor": "Not recorded",
+              "notes": "12V ignition / RUN. Pin 75 is an ASD-supply 12V feed (AutoElectronics101, OBDexpress).",
+              "source": "gpec_pins"
+            },
+            {
+              "connector": "PCM conn. A",
+              "pinNumber": "72",
+              "function": "GROUND",
+              "wireColor": "Not recorded",
+              "notes": "Ground.",
+              "source": "gpec_pins"
+            },
+            {
+              "connector": "PCM conn. A",
+              "pinNumber": "57",
+              "function": "CAN_H",
+              "wireColor": "Not recorded",
+              "notes": "CAN+ (OBD2 pin 6).",
+              "source": "gpec_pins"
+            },
+            {
+              "connector": "PCM conn. A",
+              "pinNumber": "33",
+              "function": "CAN_L",
+              "wireColor": "Not recorded",
+              "notes": "CAN- (OBD2 pin 14).",
+              "source": "gpec_pins"
+            }
+          ]
+        }
+      ],
+      "keyBlanks": [
+        {
+          "blankKeyway": "Emergency blade reported as SIP22 (Transpondery) or Y159/Y172 (AKS, Noble, Ilco) - confirm",
+          "transponderChip": "Hitag AES ID4A / PCF7953 (Transpondery)",
+          "remoteFreq": "433 MHz (smart key FCC M3N-40821302; FCC grant 433.9 MHz)",
+          "source": "gc_key"
+        }
+      ],
+      "procedures": [
+        {
+          "title": "FCA Secure Gateway (SGW) access required (2018-2021)",
+          "toolsRequired": "SGW bypass cable (12+8) or AutoAuth-registered scan tool (e.g. Autel)",
+          "steps": "1. On 2018+ FCA/Stellantis vehicles the SGW sits between the OBD-II port and the CAN buses and blocks write functions such as key programming.\n2. Either authenticate through AutoAuth (FCA-approved; account and tool registration required), or\n3. Locate the SGW (usually under the dash), unplug its two connectors and connect them through a 12+8 bypass cable, then connect the tool to the cable.\n4. If the tool reads but cannot write, check gateway access first.",
+          "source": "fca_sgw"
+        }
+      ]
+    },
+    {
+      "make": "Dodge",
+      "model": "Charger / Challenger",
+      "yearFrom": 2015,
+      "yearTo": 2020,
+      "modules": [
+        {
+          "type": "PCM (GPEC2 / GPEC2A)",
+          "partNumbers": "Not recorded",
+          "locationNotes": "FCA/Stellantis Continental GPEC2/GPEC2A PCM. Custom ECM states GPEC2 and GPEC2A share this bench pinout. Confirm the controller on the label; some later JL/Ram trucks use GPEC5 (not covered). Connector colour reported inconsistently.",
+          "pins": [
+            {
+              "connector": "PCM conn. A",
+              "pinNumber": "96",
+              "function": "B_PLUS",
+              "wireColor": "Not recorded",
+              "notes": "12V constant / battery.",
+              "source": "gpec_pins"
+            },
+            {
+              "connector": "PCM conn. A",
+              "pinNumber": "23",
+              "function": "IGNITION",
+              "wireColor": "Not recorded",
+              "notes": "12V ignition / RUN. Pin 75 is an ASD-supply 12V feed (AutoElectronics101, OBDexpress).",
+              "source": "gpec_pins"
+            },
+            {
+              "connector": "PCM conn. A",
+              "pinNumber": "72",
+              "function": "GROUND",
+              "wireColor": "Not recorded",
+              "notes": "Ground.",
+              "source": "gpec_pins"
+            },
+            {
+              "connector": "PCM conn. A",
+              "pinNumber": "57",
+              "function": "CAN_H",
+              "wireColor": "Not recorded",
+              "notes": "CAN+ (OBD2 pin 6).",
+              "source": "gpec_pins"
+            },
+            {
+              "connector": "PCM conn. A",
+              "pinNumber": "33",
+              "function": "CAN_L",
+              "wireColor": "Not recorded",
+              "notes": "CAN- (OBD2 pin 14).",
+              "source": "gpec_pins"
+            }
+          ]
+        }
+      ],
+      "keyBlanks": [
+        {
+          "blankKeyway": "Reported as Y170 (Transpondery) or Y159/Y172 (Ilco) - confirm",
+          "transponderChip": "Hitag AES ID4A (Transpondery)",
+          "remoteFreq": "433 MHz (Transpondery)",
+          "source": "charger_key"
+        }
+      ],
+      "procedures": [
+        {
+          "title": "FCA Secure Gateway (SGW) access required (2018-2020)",
+          "toolsRequired": "SGW bypass cable (12+8) or AutoAuth-registered scan tool (e.g. Autel)",
+          "steps": "1. On 2018+ FCA/Stellantis vehicles the SGW sits between the OBD-II port and the CAN buses and blocks write functions such as key programming.\n2. Either authenticate through AutoAuth (FCA-approved; account and tool registration required), or\n3. Locate the SGW (usually under the dash), unplug its two connectors and connect them through a 12+8 bypass cable, then connect the tool to the cable.\n4. If the tool reads but cannot write, check gateway access first.",
+          "source": "fca_sgw"
+        }
+      ]
+    }
+  ]
+}
