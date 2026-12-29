@@ -52,6 +52,8 @@ class AksOrderingReferenceDataTest {
                     sourceUrls = urls.toList(),
                     make = v.getString("make"),
                     model = v.getString("model"),
+                    yearFrom = v.getInt("yearFrom"),
+                    yearTo = v.getInt("yearTo"),
                 )
                 out += Classified("${v.getString("make")} ${v.getString("model")}", AksOrdering.plan(card), card)
             }
@@ -68,11 +70,19 @@ class AksOrderingReferenceDataTest {
                 assertTrue(a.url.startsWith("https://www.americankeysupply.com/"))
                 assertFalse(a.url.contains("Not stated", ignoreCase = true))
                 assertFalse((a.query ?: "").contains("Not stated", ignoreCase = true))
-                if (a.kind == AksOrdering.Kind.SEARCH) {
-                    assertTrue(a.url.startsWith("https://www.americankeysupply.com/search.php?search_query="))
-                } else {
-                    assertTrue(a.url.contains("/product/"))
+                when (a.kind) {
+                    AksOrdering.Kind.SEARCH ->
+                        assertTrue(a.url.startsWith("https://www.americankeysupply.com/search.php?search_query="))
+                    AksOrdering.Kind.PRODUCT ->
+                        assertTrue(AksOrdering.isAksProductUrl(a.url))
+                    AksOrdering.Kind.VEHICLE -> {
+                        assertTrue(a.url.contains("seekmodo_ymm=1"))
+                        assertFalse(a.url.contains("Sierra") && a.url.contains("Silverado"))
+                    }
+                    AksOrdering.Kind.CATEGORY ->
+                        assertTrue(a.url.startsWith("https://www.americankeysupply.com/category/automotive/remotes/remotes-by-make"))
                 }
+                if (a.kind == AksOrdering.Kind.SEARCH) assertFalse((a.query ?: "").contains("-"))
             }
         }
     }
@@ -86,7 +96,8 @@ class AksOrderingReferenceDataTest {
         for (c in exact) {
             val urls = AksOrdering.aksProductUrls(c.card)
             assertEquals(1, urls.size)
-            assertEquals(urls.single(), c.plan.actions.single().url)
+            assertEquals(urls.single(), c.plan.actions.first().url)
+            assertTrue(c.plan.actions.first().kind == AksOrdering.Kind.PRODUCT)
             assertTrue(AksOrdering.statedFccIds(c.card).size <= 1)
         }
     }
@@ -112,5 +123,18 @@ class AksOrderingReferenceDataTest {
             setOf("KR55WK49127", "KR55WK49145", "KR55WK49147"),
             bmw.plan.actions.map { it.query }.toSet(),
         )
+        assertTrue(bmw.plan.actions.all { it.url.contains("search_query=KR55WK") && !it.url.contains("-") })
+    }
+
+    @Test fun cardsWithoutFccOrOemDoNotUseBroadKeywordQueries() {
+        val cards = classifyAll()
+        val fallback = cards.filter {
+            AksOrdering.statedFccIds(it.card).isEmpty() && AksOrdering.statedOemParts(it.card).isEmpty()
+        }
+        assertTrue(fallback.isNotEmpty())
+        for (c in fallback) {
+            assertTrue(c.plan.actions.all { it.kind == AksOrdering.Kind.VEHICLE || it.kind == AksOrdering.Kind.CATEGORY })
+            assertTrue(c.plan.actions.none { (it.query ?: "").contains("ID49") || (it.query ?: "").contains("Sierra") })
+        }
     }
 }

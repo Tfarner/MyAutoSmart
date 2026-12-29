@@ -13,6 +13,8 @@ class AksOrderingTest {
         sourceUrls: List<String> = listOf("https://example.com/key"),
         make: String = "Ford",
         model: String = "F-150",
+        yearFrom: Int? = 2015,
+        yearTo: Int? = 2020,
     ) = AksOrdering.Card(
         blankKeyway = blank,
         transponderChip = chip,
@@ -22,20 +24,22 @@ class AksOrderingTest {
         sourceUrls = sourceUrls,
         make = make,
         model = model,
+        yearFrom = yearFrom,
+        yearTo = yearTo,
     )
 
-    @Test fun searchUrlUsesLiveStorefrontFormat() {
+    @Test fun identifierSearchUsesHyphenlessSeekmodoQuery() {
         assertEquals(
-            "https://www.americankeysupply.com/search.php?search_query=N5F-A08TDA",
-            AksOrdering.searchUrl("N5F-A08TDA"),
+            "https://www.americankeysupply.com/search.php?search_query=N5FA08TDA",
+            AksOrdering.identifierSearchUrl("N5F-A08TDA"),
         )
         assertEquals(
-            "https://www.americankeysupply.com/search.php?search_query=Ford%20F-150%20ID49",
-            AksOrdering.searchUrl("Ford F-150 ID49"),
+            "https://www.americankeysupply.com/search.php?search_query=164R8197",
+            AksOrdering.identifierSearchUrl("164-R8197"),
         )
     }
 
-    @Test fun opensExactAksProductWhenSourceCitesMatchingPage() {
+    @Test fun opensExactAksProductAndOffersOtherVersions() {
         val plan = AksOrdering.plan(
             card(
                 remote = "902 MHz",
@@ -47,10 +51,27 @@ class AksOrderingTest {
             )
         )
         assertTrue(plan.opensExactProduct)
-        assertEquals(AksOrdering.Kind.PRODUCT, plan.actions.single().kind)
-        assertTrue(plan.actions.single().url.contains("/product/"))
-        assertTrue(plan.actions.single().label.contains("Open AKS product page"))
-        assertTrue(plan.actions.single().label.contains("N5F-A08TDA"))
+        assertEquals(2, plan.actions.size)
+        assertEquals(AksOrdering.Kind.PRODUCT, plan.actions[0].kind)
+        assertTrue(plan.actions[0].primary)
+        assertTrue(plan.actions[0].label.contains("N5F-A08TDA"))
+        assertEquals(AksOrdering.Kind.SEARCH, plan.actions[1].kind)
+        assertFalse(plan.actions[1].primary)
+        assertEquals("https://www.americankeysupply.com/search.php?search_query=N5FA08TDA", plan.actions[1].url)
+        assertTrue(plan.actions[1].label.contains("See other AKS versions"))
+    }
+
+    @Test fun rejectsLookalikeHostsThatOnlyContainTheBrandText() {
+        assertFalse(AksOrdering.isAksProductUrl("https://evil.example/americankeysupply.com/product/foo"))
+        assertFalse(AksOrdering.isAksProductUrl("https://americankeysupply.com.evil.example/product/foo"))
+        assertTrue(AksOrdering.isAksProductUrl("https://www.americankeysupply.com/product/foo"))
+        val plan = AksOrdering.plan(
+            card(
+                fccId = "N5F-A08TDA",
+                sourceUrls = listOf("https://not-aks.example/?next=https://www.americankeysupply.com/product/ford-n5f-a08tda"),
+            )
+        )
+        assertFalse(plan.opensExactProduct)
     }
 
     @Test fun volvoZeroOhConfusionStillMatchesCitedProduct() {
@@ -75,42 +96,32 @@ class AksOrderingTest {
             )
         )
         assertFalse(plan.opensExactProduct)
-        assertEquals(setOf("GQ4-76T", "OHT-4882056"), plan.actions.map { it.query }.toSet())
+        assertEquals(setOf("GQ476T", "OHT4882056"), plan.actions.map { it.query }.toSet())
         assertTrue(plan.actions.all { it.kind == AksOrdering.Kind.SEARCH })
         assertTrue(plan.actions.none { "/product/" in it.url })
     }
 
-    @Test fun slashSeparatedFccIdsBecomeSeparateTaps() {
-        val plan = AksOrdering.plan(
-            card(fccId = "SY5DMFNA433 / SY5HMFNA04", make = "Hyundai", model = "Santa Fe (DM)")
-        )
-        assertEquals(listOf("SY5DMFNA433", "SY5HMFNA04"), plan.actions.map { it.query })
+    @Test fun parentheticalNotesAreStrippedFromIdentifiers() {
+        val plan = AksOrdering.plan(card(fccId = "HYQ1EA (Smart Key)", oem = "164-R8130 (flip)"))
+        assertEquals("HYQ1EA", plan.actions.single().query)
+        assertFalse(plan.actions.single().url.contains("Smart"))
     }
 
     @Test fun fccIdPreferredOverOemPartNumber() {
-        val plan = AksOrdering.plan(
-            card(fccId = "OUCD6000022", oem = "164-R8130", model = "Escape")
-        )
+        val plan = AksOrdering.plan(card(fccId = "OUCD6000022", oem = "164-R8130", model = "Escape"))
         assertEquals(listOf("OUCD6000022"), plan.actions.map { it.query })
         assertEquals("Search AKS for FCC OUCD6000022", plan.actions.single().label)
     }
 
-    @Test fun oemPartUsedWhenNoFccId() {
-        val plan = AksOrdering.plan(card(oem = "164-R8130"))
-        assertEquals(listOf("164-R8130"), plan.actions.map { it.query })
-        assertEquals("Search AKS for part 164-R8130", plan.actions.single().label)
-    }
-
     @Test fun severalOemPartsGetOneTapEach() {
         val plan = AksOrdering.plan(card(oem = "164-R8197, JL1T-15K601-AC", model = "Bronco Sport"))
-        assertEquals(listOf("164-R8197", "JL1T-15K601-AC"), plan.actions.map { it.query })
+        assertEquals(listOf("164R8197", "JL1T15K601AC"), plan.actions.map { it.query })
         assertEquals(2, plan.actions.size)
     }
 
     @Test fun placeholdersAreNeverSearched() {
         val plan = AksOrdering.plan(
             card(
-                blank = "HU100",
                 chip = "Not stated in cited sources",
                 remote = "Not stated in cited sources",
                 fccId = "M3N-32337100",
@@ -120,7 +131,35 @@ class AksOrderingTest {
         )
         val queries = plan.actions.map { it.query ?: it.url }
         assertTrue(queries.none { it.contains("Not stated", ignoreCase = true) })
-        assertEquals("M3N-32337100", plan.actions.single().query)
+        assertEquals("M3N32337100", plan.actions.single().query)
+    }
+
+    @Test fun cardsWithoutIdentifiersOpenYearMakeModelResults() {
+        val plan = AksOrdering.plan(card(model = "Focus", yearFrom = 2012, yearTo = 2018))
+        assertEquals(AksOrdering.Kind.VEHICLE, plan.actions.single().kind)
+        assertEquals(
+            "https://www.americankeysupply.com/search.php?search_query=*&seekmodo_ymm=1&seekmodo_vmk=Ford&seekmodo_vmd=Focus&seekmodo_vy=2018",
+            plan.actions.single().url,
+        )
+        assertFalse(plan.actions.single().url.contains("ID49"))
+    }
+
+    @Test fun dualModelsAreNotJammedIntoOneQuery() {
+        val plan = AksOrdering.plan(
+            card(
+                chip = "Hitag 2 Extended ID46E",
+                make = "Chevrolet/GMC",
+                model = "Silverado 1500 / Sierra 1500",
+                yearFrom = 2014,
+                yearTo = 2018,
+            )
+        )
+        val url = plan.actions.single().url
+        assertTrue(url.contains("seekmodo_vmk=Chevrolet"))
+        assertTrue(url.contains("seekmodo_vmd=Silverado"))
+        assertFalse(url.contains("Sierra"))
+        assertFalse(url.contains("GMC"))
+        assertTrue(url.contains("seekmodo_vy=2018"))
     }
 
     @Test fun unstatedFccAndOemAreIgnored() {
@@ -131,28 +170,9 @@ class AksOrderingTest {
                 model = "Explorer",
             )
         )
-        assertEquals("Ford Explorer ID49", plan.actions.single().query)
-        assertFalse(plan.actions.single().query!!.contains("Not stated"))
-    }
-
-    @Test fun vehicleAndChipUsedWhenNoFccOem() {
-        val plan = AksOrdering.plan(card(model = "Explorer"))
-        assertEquals("Ford Explorer ID49", plan.actions.single().query)
-        assertTrue(plan.actions.single().label.contains("Search AKS for"))
-    }
-
-    @Test fun conflictedChipFallsBackToVehicleWithoutPlaceholder() {
-        val plan = AksOrdering.plan(
-            card(
-                blank = "Reported as Y170 or Y159/Y172 - confirm",
-                chip = "Hitag AES ID4A",
-                remote = "Not stated in cited sources",
-                make = "Dodge",
-                model = "Charger / Challenger",
-            )
-        )
-        assertEquals("Dodge Charger Challenger ID4A", plan.actions.single().query)
-        assertFalse(plan.actions.single().query!!.contains("Not stated"))
+        assertEquals(AksOrdering.Kind.VEHICLE, plan.actions.single().kind)
+        assertTrue(plan.actions.single().url.contains("seekmodo_vmd=Explorer"))
+        assertFalse(plan.actions.single().url.contains("Not"))
     }
 
     @Test fun productPageNotUsedWhenSlugDoesNotMatchCardFcc() {
@@ -166,10 +186,10 @@ class AksOrderingTest {
         assertEquals("OUCD6000022", plan.actions.single().query)
     }
 
-    @Test fun vehicleBrowseUsesMakeAndModel() {
+    @Test fun vehicleBrowseUsesMappedYmmUrl() {
         assertEquals(
-            "https://www.americankeysupply.com/search.php?search_query=Ford%20F-150",
-            AksOrdering.vehicleBrowseUrl("Ford", "F-150"),
+            "https://www.americankeysupply.com/search.php?search_query=*&seekmodo_ymm=1&seekmodo_vmk=Ford&seekmodo_vmd=F-150&seekmodo_vy=2018",
+            AksOrdering.vehicleBrowseUrl("Ford", "F-150", 2018),
         )
     }
 }

@@ -47,7 +47,7 @@ app/src/main/java/com/twentyfourseven/myautosmart/
   ui/     AppNav.kt, AppViewModel.kt, Components.kt (banners, pin colours), theme/, screens/Screens.kt
 ```
 Pin colours: B+ red, ground black, ignition orange, CAN-H yellow, CAN-L green, K-line purple, other grey.
-Each key card has a large American Key Supply button: it opens the cited AKS product page when that page matches the card, otherwise AKS search (`search.php?search_query=`) using FCC ID, then OEM part number, then vehicle and chip. Links open in the phone browser. Confirm button count and part number before buying.
+Each key card has a large American Key Supply button: it opens the cited AKS product page when that page matches the card, otherwise a Seekmodo search using a clean hyphenless FCC ID or OEM part number. Cards without those identifiers open an AKS year/make/model results URL, or the make remotes category. Links open in the phone browser. Confirm button count and part number before buying.
 Room schema JSON is exported to `app/schemas/`.
 
 ## Build

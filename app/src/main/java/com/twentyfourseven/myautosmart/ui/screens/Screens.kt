@@ -130,7 +130,7 @@ import com.twentyfourseven.myautosmart.vin.Vin
             Text("${vehicle.yearFrom}–${vehicle.yearTo}")
             BigButton(
                 "Browse AKS for ${vehicle.make} ${vehicle.model}",
-                onClick = { openUrl(AksOrdering.vehicleBrowseUrl(vehicle.make, vehicle.model)) },
+                onClick = { openUrl(AksOrdering.vehicleBrowseUrl(vehicle.make, vehicle.model, vehicle.yearTo)) },
             )
             Text(AksOrdering.REMINDER, style = MaterialTheme.typography.bodyMedium)
         }
@@ -227,13 +227,22 @@ private val colW = listOf(80.dp, 60.dp, 120.dp, 90.dp, 160.dp, 280.dp)
                                 sourceUrls = sourceUrls,
                                 make = vehicle?.make ?: "",
                                 model = vehicle?.model ?: "",
+                                yearFrom = vehicle?.yearFrom,
+                                yearTo = vehicle?.yearTo,
                             )
                         )
                         plan.actions.forEach { action ->
-                            Button(
-                                onClick = { openUrl(action.url) },
-                                modifier = Modifier.fillMaxWidth().heightIn(min = MinTouch),
-                            ) { Text(action.label) }
+                            if (action.primary) {
+                                Button(
+                                    onClick = { openUrl(action.url) },
+                                    modifier = Modifier.fillMaxWidth().heightIn(min = MinTouch),
+                                ) { Text(action.label) }
+                            } else {
+                                OutlinedButton(
+                                    onClick = { openUrl(action.url) },
+                                    modifier = Modifier.fillMaxWidth().heightIn(min = MinTouch),
+                                ) { Text(action.label) }
+                            }
                         }
                         Text(AksOrdering.REMINDER, style = MaterialTheme.typography.bodyMedium)
                         Text(listOfNotNull(k.source.verifiedBy, k.source.verifiedDate).joinToString(" · "))
