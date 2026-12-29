@@ -43,9 +43,11 @@ app/src/main/java/com/twentyfourseven/myautosmart/
           Verification.kt (per-fact counts), VehicleBrowse.kt (make grouping), DemoSeeder.kt (unit tests only), Prefs.kt (DataStore)
   assets/ reference_data.json - curated reference dataset with Source records
   vin/    Vin.kt — local check digit, model year (pos 10, disambiguated by pos 7), WMI/manufacturer, region
+  order/  AksOrdering.kt — American Key Supply product/search links for key cards
   ui/     AppNav.kt, AppViewModel.kt, Components.kt (banners, pin colours), theme/, screens/Screens.kt
 ```
 Pin colours: B+ red, ground black, ignition orange, CAN-H yellow, CAN-L green, K-line purple, other grey.
+Each key card has a large American Key Supply button: it opens the cited AKS product page when that page matches the card, otherwise AKS search (`search.php?search_query=`) using FCC ID, then OEM part number, then vehicle and chip. Links open in the phone browser. Confirm button count and part number before buying.
 Room schema JSON is exported to `app/schemas/`.
 
 ## Build
