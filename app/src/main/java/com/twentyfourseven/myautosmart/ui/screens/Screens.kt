@@ -1,5 +1,8 @@
 package com.twentyfourseven.myautosmart.ui.screens
 
+import android.content.ActivityNotFoundException
+import android.content.Intent
+import android.net.Uri
 import androidx.compose.foundation.ExperimentalFoundationApi
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
@@ -15,12 +18,14 @@ import androidx.compose.material3.*
 import androidx.compose.runtime.*
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.input.KeyboardCapitalization
 import androidx.compose.ui.text.input.KeyboardType
 import androidx.compose.ui.unit.dp
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import com.twentyfourseven.myautosmart.data.*
+import com.twentyfourseven.myautosmart.order.AksOrdering
 import com.twentyfourseven.myautosmart.ui.*
 import com.twentyfourseven.myautosmart.vin.Vin
 
@@ -104,11 +109,31 @@ import com.twentyfourseven.myautosmart.vin.Vin
     }
 }
 
+@Composable private fun rememberOpenExternalUrl(): (String) -> Unit {
+    val context = LocalContext.current
+    return { url ->
+        val intent = Intent(Intent.ACTION_VIEW, Uri.parse(url)).addCategory(Intent.CATEGORY_BROWSABLE)
+        try {
+            context.startActivity(intent)
+        } catch (_: ActivityNotFoundException) {
+            // No browser installed; the locksmith can still copy identifiers from the card.
+        }
+    }
+}
+
 @Composable fun VehicleScreen(vm: AppViewModel, id: Long, onModule: (Long) -> Unit, onKeys: () -> Unit, onProcedures: () -> Unit) {
     val v by vm.vehicle(id).collectAsStateWithLifecycle(null)
     val modules by vm.modules(id).collectAsStateWithLifecycle(emptyList())
+    val openUrl = rememberOpenExternalUrl()
     Page(v?.let { "${it.make} ${it.model}" } ?: "Vehicle") {
-        v?.let { Text("${it.yearFrom}–${it.yearTo}") }
+        v?.let { vehicle ->
+            Text("${vehicle.yearFrom}–${vehicle.yearTo}")
+            BigButton(
+                "Browse AKS for ${vehicle.make} ${vehicle.model}",
+                onClick = { openUrl(AksOrdering.vehicleBrowseUrl(vehicle.make, vehicle.model, vehicle.yearTo)) },
+            )
+            Text(AksOrdering.REMINDER, style = MaterialTheme.typography.bodyMedium)
+        }
         BigButton("Key blanks", onKeys); BigButton("Procedures", onProcedures)
         Text("Modules", fontWeight = FontWeight.Bold)
         if (modules.isEmpty()) Text("No pinout modules in the reference dataset for this vehicle.")
@@ -169,23 +194,63 @@ private val colW = listOf(80.dp, 60.dp, 120.dp, 90.dp, 160.dp, 280.dp)
 }
 
 @Composable fun KeyBlanksScreen(vm: AppViewModel, vehicleId: Long) {
+    val vehicle by vm.vehicle(vehicleId).collectAsStateWithLifecycle(null)
     val list by vm.keyBlanks(vehicleId).collectAsStateWithLifecycle(emptyList())
-    Page("Key blanks") { LazyColumn(verticalArrangement = Arrangement.spacedBy(8.dp)) { items(list, key = { it.keyBlank.id }) { k ->
-        val kb = k.keyBlank
-        val fields = Verification.parseFieldVerification(kb.fieldVerificationJson)
-        Card(Modifier.fillMaxWidth()) {
-            Column(Modifier.padding(12.dp), verticalArrangement = Arrangement.spacedBy(10.dp)) {
-                // Per-field counts are authoritative. A row-level warning would hide verified fields.
-                KeyField("Blank/keyway", kb.blankKeyway, fields["blankKeyway"])
-                KeyField("Transponder", kb.transponderChip, fields["transponderChip"])
-                KeyField("Remote", kb.remoteFreq, fields["remoteFreq"])
-                kb.fccId?.let { KeyField("FCC ID", it, fields["fccId"]) }
-                kb.oemPartNumbers?.let { KeyField("OEM part numbers", it, fields["oemPartNumbers"]) }
-                kb.immobilizerSystem?.let { KeyField("Immobilizer system", it, fields["immobilizerSystem"]) }
-                Text(listOfNotNull(k.source.verifiedBy, k.source.verifiedDate).joinToString(" · "))
+    val openUrl = rememberOpenExternalUrl()
+    Page("Key blanks") {
+        Text(AksOrdering.REMINDER, fontWeight = FontWeight.Bold)
+        LazyColumn(verticalArrangement = Arrangement.spacedBy(8.dp)) {
+            items(list, key = { it.keyBlank.id }) { k ->
+                val kb = k.keyBlank
+                val fields = Verification.parseFieldVerification(kb.fieldVerificationJson)
+                Card(Modifier.fillMaxWidth()) {
+                    Column(Modifier.padding(12.dp), verticalArrangement = Arrangement.spacedBy(10.dp)) {
+                        // Per-field counts are authoritative. A row-level warning would hide verified fields.
+                        KeyField("Blank/keyway", kb.blankKeyway, fields["blankKeyway"])
+                        KeyField("Transponder", kb.transponderChip, fields["transponderChip"])
+                        KeyField("Remote", kb.remoteFreq, fields["remoteFreq"])
+                        kb.fccId?.let { KeyField("FCC ID", it, fields["fccId"]) }
+                        kb.oemPartNumbers?.let { KeyField("OEM part numbers", it, fields["oemPartNumbers"]) }
+                        kb.immobilizerSystem?.let { KeyField("Immobilizer system", it, fields["immobilizerSystem"]) }
+                        val sourceUrls = (
+                            fields.values.flatMap { it.sourceUrls } +
+                                Verification.splitPipeUrls(k.source.sourceUrl)
+                            ).distinct()
+                        val plan = AksOrdering.plan(
+                            AksOrdering.Card(
+                                blankKeyway = kb.blankKeyway,
+                                transponderChip = kb.transponderChip,
+                                remoteFreq = kb.remoteFreq,
+                                fccId = kb.fccId,
+                                oemPartNumbers = kb.oemPartNumbers,
+                                sourceName = k.source.sourceName,
+                                sourceUrls = sourceUrls,
+                                make = vehicle?.make ?: "",
+                                model = vehicle?.model ?: "",
+                                yearFrom = vehicle?.yearFrom,
+                                yearTo = vehicle?.yearTo,
+                            )
+                        )
+                        plan.actions.forEach { action ->
+                            if (action.primary) {
+                                Button(
+                                    onClick = { openUrl(action.url) },
+                                    modifier = Modifier.fillMaxWidth().heightIn(min = MinTouch),
+                                ) { Text(action.label) }
+                            } else {
+                                OutlinedButton(
+                                    onClick = { openUrl(action.url) },
+                                    modifier = Modifier.fillMaxWidth().heightIn(min = MinTouch),
+                                ) { Text(action.label) }
+                            }
+                        }
+                        Text(AksOrdering.REMINDER, style = MaterialTheme.typography.bodyMedium)
+                        Text(listOfNotNull(k.source.verifiedBy, k.source.verifiedDate).joinToString(" · "))
+                    }
+                }
             }
         }
-    } } }
+    }
 }
 
 @Composable fun ProceduresScreen(vm: AppViewModel, vehicleId: Long) {
