@@ -34,6 +34,8 @@ import com.twentyfourseven.myautosmart.label.EcuLabel
 import com.twentyfourseven.myautosmart.label.ScanText
 import com.twentyfourseven.myautosmart.ui.AppViewModel
 import com.twentyfourseven.myautosmart.ui.MinTouch
+import com.twentyfourseven.myautosmart.vin.Vin
+import com.twentyfourseven.myautosmart.vin.VinScan
 import java.util.concurrent.Executors
 
 /**
@@ -57,7 +59,13 @@ fun EcuScanScreen(vm: AppViewModel, onModule: (Long) -> Unit) {
         ActivityResultContracts.RequestPermission()
     ) { granted = it }
 
+    var mode by remember { mutableStateOf(ScanMode.ECU) }
     var scanned by remember { mutableStateOf("") }
+    val voter = remember { VinScan.Voter() }
+    var vinCandidates by remember { mutableStateOf<List<VinScan.Candidate>>(emptyList()) }
+    var vinPartial by remember { mutableStateOf<VinScan.Partial?>(null) }
+    var vinEdit by remember { mutableStateOf("") }
+    var vinEditTouched by remember { mutableStateOf(false) }
     var manual by remember { mutableStateOf("") }
     var paused by remember { mutableStateOf(false) }
     val modules by vm.allModules().collectAsStateWithLifecycle(initialValue = emptyList())
@@ -72,14 +80,23 @@ fun EcuScanScreen(vm: AppViewModel, onModule: (Long) -> Unit) {
             verticalArrangement = Arrangement.spacedBy(12.dp),
         ) {
             Text(
-                "Scan ECU sticker",
+                if (mode == ScanMode.ECU) "Scan ECU sticker" else "Scan VIN",
                 style = MaterialTheme.typography.titleLarge,
                 fontWeight = FontWeight.Bold,
                 color = MaterialTheme.colorScheme.primary,
             )
+            Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                FilterChip(mode == ScanMode.ECU, { mode = ScanMode.ECU }, label = { Text("ECU sticker") })
+                FilterChip(mode == ScanMode.VIN, { mode = ScanMode.VIN }, label = { Text("VIN") })
+            }
             Text(
-                "Point the camera at the ECU label. On-device only — nothing is saved or uploaded. " +
-                    "A match is a candidate, not proof: confirm the label by eye before wiring.",
+                if (mode == ScanMode.ECU)
+                    "Point the camera at the ECU label. On-device only — nothing is saved or uploaded. " +
+                        "A match is a candidate, not proof: confirm the label by eye before wiring."
+                else
+                    "Point at the door-jamb barcode or dash VIN plate. Damaged VINs: hold steady — " +
+                        "multiple frames vote, and look-alike corrections are only offered when the " +
+                        "check digit validates. Confirm every character before use.",
             )
             if (!granted) {
                 Button(
@@ -92,6 +109,18 @@ fun EcuScanScreen(vm: AppViewModel, onModule: (Long) -> Unit) {
                     paused = paused,
                     onText = { ocr, barcodes ->
                         scanned = ScanText.accumulate(scanned, ocr, barcodes)
+                        voter.addFrame(ocr, barcodes)
+                        val found = (VinScan.extract(ocr, barcodes) +
+                            listOfNotNull(voter.candidate()))
+                            .groupBy { it.vin }.map { (_, v) -> v.maxBy { it.confidence } }
+                            .sortedByDescending { it.confidence }
+                        if (found.isNotEmpty()) {
+                            vinCandidates = (found + vinCandidates)
+                                .groupBy { it.vin }.map { (_, v) -> v.maxBy { it.confidence } }
+                                .sortedByDescending { it.confidence }.take(5)
+                            if (!vinEditTouched) vinEdit = vinCandidates.first().vin
+                        }
+                        VinScan.partial(ocr, barcodes)?.let { vinPartial = it }
                     },
                     modifier = Modifier.fillMaxWidth().height(300.dp),
                 )
@@ -106,12 +135,23 @@ fun EcuScanScreen(vm: AppViewModel, onModule: (Long) -> Unit) {
                     ) { Text("Clear") }
                 }
             }
+            if (mode == ScanMode.VIN) {
+                VinResults(vinCandidates, vinPartial, vinEdit,
+                    onEdit = { vinEdit = it.uppercase().take(17); vinEditTouched = true },
+                    onPick = { vinEdit = it; vinEditTouched = true },
+                    modifier = Modifier.weight(1f))
+            }
             OutlinedTextField(
-                manual, { manual = it },
+                manual, {
+                    manual = it
+                    if (mode == ScanMode.VIN && !vinEditTouched) {
+                        VinScan.extract(it, emptyList()).firstOrNull()?.let { c -> vinEdit = c.vin }
+                    }
+                },
                 label = { Text("Or type label text (e.g. 0 261 203 582 MED17)") },
                 modifier = Modifier.fillMaxWidth(),
             )
-            ScanResults(result, matches, onModule, Modifier.weight(1f))
+            if (mode == ScanMode.ECU) ScanResults(result, matches, onModule, Modifier.weight(1f))
         }
     }
 }
@@ -259,4 +299,62 @@ private fun analyzeFrame(
             barcodes = found.mapNotNull { it.rawValue }; finishIfReady()
         }
         .addOnFailureListener { barcodes = emptyList(); finishIfReady() }
+}
+
+
+private enum class ScanMode { ECU, VIN }
+
+/** VIN candidates + manual correction: editable field always wins, check digit shown live. */
+@Composable
+private fun VinResults(
+    candidates: List<VinScan.Candidate>,
+    partial: VinScan.Partial?,
+    edit: String,
+    onEdit: (String) -> Unit,
+    onPick: (String) -> Unit,
+    modifier: Modifier = Modifier,
+) {
+    LazyColumn(modifier, verticalArrangement = Arrangement.spacedBy(8.dp)) {
+        if (candidates.isEmpty()) {
+            item {
+                Text(
+                    if (partial != null)
+                        "Partial VIN read: ${partial.text} (${partial.missing} chars missing) — " +
+                            "keep scanning or complete it below."
+                    else "No VIN read yet — barcode first if the label has one, else fill frame with the plate."
+                )
+            }
+        }
+        items(candidates, key = { it.vin }) { c ->
+            Card(Modifier.fillMaxWidth().clickable { onPick(c.vin) }) {
+                Column(Modifier.padding(12.dp)) {
+                    Text(c.vin, fontWeight = FontWeight.Bold)
+                    Text(
+                        "${c.source} • confidence ${c.confidence} • check digit OK" +
+                            if (c.corrections.isEmpty()) "" else "\nCorrected: ${c.corrections.joinToString()}"
+                    )
+                }
+            }
+        }
+        item {
+            OutlinedTextField(
+                edit, onEdit,
+                label = { Text("VIN — confirm/correct every character") },
+                singleLine = true, modifier = Modifier.fillMaxWidth(),
+            )
+            when {
+                edit.length == 17 && Vin.isValid(edit) -> {
+                    val d = Vin.decode(edit)
+                    Text("✓ Check digit OK", color = Color(0xFF00C853), fontWeight = FontWeight.Bold)
+                    Text("WMI ${d.wmi} — ${d.manufacturer ?: "unknown maker"} (${d.region ?: "?"}) • year ~${d.modelYear ?: "?"}")
+                }
+                edit.length == 17 -> Text(
+                    "✗ Check digit INVALID — a character is wrong (or non-North-American VIN). " +
+                        "Expected check digit: ${Vin.computeCheckDigit(edit) ?: "?"}",
+                    color = Color(0xFFD50000), fontWeight = FontWeight.Bold,
+                )
+                edit.isNotEmpty() -> Text("${edit.length}/17 characters")
+            }
+        }
+    }
 }
