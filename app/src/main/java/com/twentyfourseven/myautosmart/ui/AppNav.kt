@@ -23,6 +23,6 @@ import com.twentyfourseven.myautosmart.ui.screens.*
         composable("module/{id}", idArg) { PinoutScreen(vm, it.arguments!!.getLong("id")) }
         composable("keys/{id}", idArg) { KeyBlanksScreen(vm, it.arguments!!.getLong("id")) }
         composable("procedures/{id}", idArg) { ProceduresScreen(vm, it.arguments!!.getLong("id")) }
-        composable("ocr") { OcrScreen() }
+        composable("ocr") { EcuScanScreen(vm, onModule = { m -> nav.navigate("module/$m") }) }
     }
 }
