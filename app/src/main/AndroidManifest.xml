@@ -4,6 +4,9 @@
     <!-- Only permission in the app (approved 2026-12-29): live ECU sticker scan.
          Frames are processed in memory on-device; nothing is saved or uploaded. -->
     <uses-permission android:name="android.permission.CAMERA" />
+    <!-- GPS saved with job/VIN records, local only (approved 2026-12-29). No INTERNET. -->
+    <uses-permission android:name="android.permission.ACCESS_FINE_LOCATION" />
+    <uses-permission android:name="android.permission.ACCESS_COARSE_LOCATION" />
     <uses-feature android:name="android.hardware.camera.any" android:required="false" />
     <!-- Bundled ML Kit is offline; strip any network/storage permission a library
          manifest might merge in so the app stays CAMERA-only. -->
