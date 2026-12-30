@@ -85,7 +85,11 @@ fun EcuScanScreen(vm: AppViewModel, initialVin: Boolean = false, onModule: (Long
 
     var mode by remember { mutableStateOf(if (initialVin) ScanMode.VIN else ScanMode.ECU) }
     var scanned by remember { mutableStateOf("") }
-    val voter = remember { VinScan.Voter() }
+    var voter by remember { mutableStateOf(VinScan.Voter()) }
+    // Auto-snap: max ~45 analyzed frames, then freeze on the best match.
+    val snapper = remember { ScanText.AutoSnap() }
+    var scanDone by remember { mutableStateOf(false) }
+    var snapText by remember { mutableStateOf("") }
     var vinCandidates by remember { mutableStateOf<List<VinScan.Candidate>>(emptyList()) }
     var vinPartial by remember { mutableStateOf<VinScan.Partial?>(null) }
     var vinEdit by remember { mutableStateOf("") }
@@ -97,6 +101,14 @@ fun EcuScanScreen(vm: AppViewModel, initialVin: Boolean = false, onModule: (Long
     val combined = remember(scanned, manual) { ScanText.merge(scanned, manual) }
     val result = remember(combined) { EcuLabel.parse(combined) }
     val matches = remember(result, modules) { rankMatches(result, modules) }
+
+    fun resetScan() {
+        snapper.reset(); scanDone = false; snapText = ""; frames = 0
+        scanned = ""; rawOcr = ""; rawBarcodes = emptyList()
+        vinCandidates = emptyList(); vinPartial = null; voter = VinScan.Voter()
+        if (!vinEditTouched) vinEdit = ""
+        paused = false
+    }
 
     Surface(color = MaterialTheme.colorScheme.background, modifier = Modifier.fillMaxSize()) {
         Column(
@@ -111,8 +123,8 @@ fun EcuScanScreen(vm: AppViewModel, initialVin: Boolean = false, onModule: (Long
                 color = MaterialTheme.colorScheme.primary,
             )
             Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-                FilterChip(mode == ScanMode.ECU, { mode = ScanMode.ECU }, label = { Text("ECU sticker") })
-                FilterChip(mode == ScanMode.VIN, { mode = ScanMode.VIN }, label = { Text("VIN") })
+                FilterChip(mode == ScanMode.ECU, { if (mode != ScanMode.ECU) { mode = ScanMode.ECU; resetScan() } }, label = { Text("ECU sticker") })
+                FilterChip(mode == ScanMode.VIN, { if (mode != ScanMode.VIN) { mode = ScanMode.VIN; resetScan() } }, label = { Text("VIN") })
             }
             Text(
                 if (mode == ScanMode.ECU)
@@ -131,9 +143,9 @@ fun EcuScanScreen(vm: AppViewModel, initialVin: Boolean = false, onModule: (Long
                 Text("No camera? Type the label text below instead - same parser.")
             } else {
                 CameraPreview(
-                    paused = paused,
+                    paused = paused || scanDone,
                     onText = { ocr, barcodes ->
-                        frames++
+                        if (scanDone) return@CameraPreview
                         if (ocr.isNotBlank()) rawOcr = ocr
                         if (barcodes.isNotEmpty()) rawBarcodes = barcodes
                         scanned = ScanText.accumulate(scanned, ocr, barcodes)
@@ -149,10 +161,53 @@ fun EcuScanScreen(vm: AppViewModel, initialVin: Boolean = false, onModule: (Long
                             if (!vinEditTouched) vinEdit = vinCandidates.first().vin
                         }
                         VinScan.partial(ocr, barcodes)?.let { vinPartial = it }
+                        // Score THIS frame's best match for auto-snap.
+                        val (frameKey, frameScore) = if (mode == ScanMode.VIN) {
+                            val best = found.firstOrNull()
+                            if (best != null) best.vin to best.confidence
+                            else vinPartial?.let { it.text to 40 } ?: (null to 0)
+                        } else {
+                            val frameResult = EcuLabel.parse(
+                                ScanText.merge(ocr, barcodes.joinToString("\n")))
+                            val best = frameResult.candidates.firstOrNull()
+                            if (best != null) best.normalized to
+                                (best.confidence + if (frameResult.familyTokens.isNotEmpty()) 5 else 0)
+                                    .coerceAtMost(100)
+                            else frameResult.familyTokens.firstOrNull()?.let { it to 50 } ?: (null to 0)
+                        }
+                        if (snapper.onFrame(frameKey, frameScore)) {
+                            scanDone = true
+                            snapText = when {
+                                snapper.bestKey == null ->
+                                    "Stopped after ${snapper.frames} frames - no match read. " +
+                                        "Get closer / less glare, then Rescan."
+                                snapper.snappedEarly ->
+                                    "📸 Snapped best match after ${snapper.frames} frames " +
+                                        "(seen ${snapper.bestSightings}x, confidence ${snapper.bestScore})"
+                                else ->
+                                    "📸 Stopped at ${snapper.frames} frames - best match below " +
+                                        "(seen ${snapper.bestSightings}x, confidence ${snapper.bestScore})"
+                            }
+                        }
+                        frames = snapper.frames
                     },
                     modifier = Modifier.fillMaxWidth().height(240.dp),
                 )
-                Text("Fill the frame with the sticker, avoid glare, hold steady.", color = MaterialTheme.colorScheme.onSurfaceVariant)
+                Text("Fill the frame with the sticker, avoid glare, hold steady. " +
+                    "Auto-snaps to the best match, max ${ScanText.FRAME_BUDGET} frames.",
+                    color = MaterialTheme.colorScheme.onSurfaceVariant)
+                if (scanDone) {
+                    Text(snapText, fontWeight = FontWeight.Bold,
+                        color = MaterialTheme.colorScheme.primary)
+                    Button(onClick = { resetScan() },
+                        modifier = Modifier.fillMaxWidth().heightIn(min = MinTouch)) {
+                        Text("Rescan")
+                    }
+                } else {
+                    Text("Scanning frame $frames/${ScanText.FRAME_BUDGET}" +
+                        (snapper.bestKey?.let { " - best so far: $it (${snapper.bestScore})" } ?: ""),
+                        fontWeight = FontWeight.Bold)
+                }
                 Text("Reading ($frames frames): " + rawOcr.replace("\n", " | ").ifBlank { "nothing yet" },
                     color = MaterialTheme.colorScheme.onSurfaceVariant)
                 if (rawBarcodes.isNotEmpty()) Text("Barcode: ${rawBarcodes.joinToString()}")
@@ -168,13 +223,13 @@ fun EcuScanScreen(vm: AppViewModel, initialVin: Boolean = false, onModule: (Long
                                 if (loc != null) { vm.updateSession { it.copy(latitude = loc.latitude, longitude = loc.longitude) }
                                     gpsStatus = "GPS saved %.5f, %.5f".format(loc.latitude, loc.longitude) }
                                 else gpsStatus = "No GPS fix yet - try outdoors, then tap GPS again" } }
-                    }, modifier = Modifier.fillMaxWidth()) { Text("GPS", maxLines = 1) }
+                    }, modifier = Modifier.weight(1f).heightIn(min = MinTouch)) { Text("GPS", maxLines = 1) }
                     OutlinedButton(
                         onClick = { paused = !paused },
                         modifier = Modifier.weight(1f).heightIn(min = MinTouch),
                     ) { Text(if (paused) "Resume" else "Freeze", maxLines = 1) }
                     OutlinedButton(
-                        onClick = { scanned = ""; rawOcr = ""; rawBarcodes = emptyList() },
+                        onClick = { resetScan() },
                         modifier = Modifier.weight(1f).heightIn(min = MinTouch),
                     ) { Text("Clear", maxLines = 1) }
                 }
@@ -234,7 +289,7 @@ private fun ScanResults(
             item { Text("No part number or ECU family read yet - fill the frame with the sticker, avoid glare.") }
         }
         if (result.candidates.isNotEmpty()) {
-            item { Text("Part-number candidates", fontWeight = FontWeight.Bold) }
+            item { Text("★ Best match", fontWeight = FontWeight.Bold, color = Color(0xFFD50000)) }
             items(result.candidates, key = { it.normalized }) { c ->
                 Column(Modifier.fillMaxWidth().padding(vertical = 6.dp)) {
                         Text(c.raw, fontWeight = FontWeight.Bold)
@@ -303,10 +358,10 @@ private fun CameraPreview(
                     proxy.close(); return@setAnalyzer
                 }
                 lastAnalyzedMs = now
+                // Report every analyzed frame (even blank) so the 45-frame
+                // auto-snap budget counts real frames and always stops.
                 analyzeFrame(proxy, recognizer, barcodeScanner) { ocr, barcodes ->
-                    if (ocr.isNotBlank() || barcodes.isNotEmpty()) {
-                        onTextState.value(ocr, barcodes)
-                    }
+                    onTextState.value(ocr, barcodes)
                 }
             }
 
@@ -378,6 +433,9 @@ private fun VinResults(
                     else "No VIN read yet - barcode first if the label has one, else fill frame with the plate."
                 )
             }
+        }
+        if (candidates.isNotEmpty()) item {
+            Text("★ Best match", fontWeight = FontWeight.Bold, color = Color(0xFFD50000))
         }
         items(candidates, key = { it.vin }) { c ->
             Column(Modifier.fillMaxWidth().clickable { onPick(c.vin) }.padding(vertical = 8.dp)) {

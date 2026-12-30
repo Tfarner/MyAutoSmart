@@ -22,6 +22,44 @@ class ScanTextTest {
         assertFalse(ScanText.shouldAnalyze(5000, 900, paused = true))
     }
 
+    @Test fun autoSnapStopsAt45FrameBudget() {
+        val s = ScanText.AutoSnap()
+        var stoppedAt = -1
+        for (i in 1..100) if (s.onFrame(null, 0)) { stoppedAt = i; break }
+        assertEquals(45, stoppedAt)
+        assertEquals(45, s.frames)
+        assertFalse(s.snappedEarly)
+        assertNull(s.bestKey)
+    }
+
+    @Test fun autoSnapEarlyOnRepeatedHighConfidence() {
+        val s = ScanText.AutoSnap()
+        var stoppedAt = -1
+        for (i in 1..45) if (s.onFrame("5C3A12A650KZC", 97)) { stoppedAt = i; break }
+        assertTrue("stopped at $stoppedAt", stoppedAt in 10..15)
+        assertTrue(s.snappedEarly)
+        assertEquals("5C3A12A650KZC", s.bestKey)
+        assertTrue(s.bestSightings >= 3)
+    }
+
+    @Test fun autoSnapLowConfidenceRunsFullBudgetAndKeepsBest() {
+        val s = ScanText.AutoSnap()
+        repeat(44) { assertFalse(s.onFrame("ABC123", 50)) }
+        assertTrue(s.onFrame("ABC123", 50))
+        assertFalse(s.snappedEarly)
+        assertEquals("ABC123", s.bestKey)
+        assertEquals(45, s.bestSightings)
+    }
+
+    @Test fun autoSnapRepeatedBeatsOneFrameFlukeAndReset() {
+        val s = ScanText.AutoSnap()
+        s.onFrame("FLUKE", 99)
+        repeat(5) { s.onFrame("REAL", 99) }
+        assertEquals("REAL", s.bestKey)
+        s.reset()
+        assertEquals(0, s.frames); assertNull(s.bestKey); assertFalse(s.stopped)
+    }
+
     @Test fun scannedTextParsesToCandidateAndFamily() {
         val text = ScanText.accumulate("", "CONTINENTAL\n5WK9 1234\nSIMOS18", listOf("A2C1234567"))
         val result = EcuLabel.parse(text)
