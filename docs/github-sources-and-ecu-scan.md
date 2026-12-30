@@ -25,13 +25,13 @@
 
 No transponder/FCC-ID database, immobilizer procedure dataset, or Bosch/Denso/Delphi/Siemens part-number decoder repo was found on GitHub (searched 2026-12-29). Those remain sourced-manually per existing verification policy.
 
-## ECU sticker scan: integrated parser, camera next
+## ECU sticker scan: parser + live camera (camera approved 2026-12-29)
 Integrated now (original code, zero new permissions/deps):
 - `label/EcuLabel.kt` — OCR/barcode text -> Bosch/Denso/Siemens-Continental/Delphi/GM part-number candidates + family tokens (MEVD17/MED17/EDC17/SIMOS/SID/DCM/GPEC/E38/E92/CAS/FEM...), `matchScore()` vs Module type/partNumbers/notes. Exact part hit > family hit. A match never verifies pins.
 - Unit tests for parser + Honda helper (written, not run in this session — cloned-content execution-risk check; run `./gradlew testDebugUnitTest`).
 
-Camera UI design (next PR, needs Traver go-ahead):
-1. CameraX preview + ML Kit **bundled** text-recognition + barcode-scanning (on-device, offline; unbundled Play-services model would need download). Indicative deps: `androidx.camera:camera-*:1.4.x`, `com.google.mlkit:text-recognition:16.0.1`, `com.google.mlkit:barcode-scanning:17.3.0` — pin/verify versions at implementation.
-2. Flow: scan -> OCR text + barcode payloads -> `EcuLabel.parse()` -> ranked Module matches via `matchScore()` -> user confirms label by eye -> pinout screen with existing verification banners. Manual text entry fallback (same parser) for damaged stickers.
-3. **Permissions change:** current build has ZERO permissions (QA highlight). Camera adds `android.permission.CAMERA` (runtime prompt, Play declaration). No INTERNET/STORAGE needed with bundled ML Kit + in-memory frames. Alternative with no permission: system Photo Picker on an existing photo + ML Kit on the bitmap — recommended first step to preserve zero-permission posture.
-4. Dataset gap: current modules mostly `partNumbers: "Not recorded"`, so matching today is family-token only. Record real part numbers (with sources) as bench units are scanned.
+Live camera integrated on PR #5 branch (Traver approved camera permissions 2026-12-29):
+1. CameraX 1.4.1 preview + ML Kit **bundled** text-recognition 16.0.1 + barcode-scanning 17.3.0 (on-device/offline, no model download). Frames analyzed in memory (throttled, keep-only-latest), never saved/uploaded.
+2. Flow: Home -> "Scan ECU sticker" -> runtime CAMERA prompt -> OCR text + barcode payloads accumulate (deduped, `label/ScanText.kt`) -> `EcuLabel.parse()` -> part-number candidates + family tokens + ranked Module matches via `matchScore()` -> tap match -> pinout screen with existing verification banners. Freeze/Clear controls; manual text entry fallback for damaged stickers.
+3. **Permissions:** CAMERA is now the app's ONLY permission. Manifest strips INTERNET/ACCESS_NETWORK_STATE/storage/media permissions if a library manifest merges them. No INTERNET/STORAGE. Play Console will need a camera permission declaration.
+4. Dataset gap: current modules mostly `partNumbers: "Not recorded"`, so matching today is mostly family-token; the sticker read itself (maker/part/family) is still the ID. Record real part numbers (with sources) as bench units are scanned.
