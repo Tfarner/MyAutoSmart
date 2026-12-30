@@ -47,7 +47,7 @@ import java.util.concurrent.Executors
  * never verify a pinout — confirm the label by eye before wiring.
  */
 @Composable
-fun EcuScanScreen(vm: AppViewModel, onModule: (Long) -> Unit) {
+fun EcuScanScreen(vm: AppViewModel, initialVin: Boolean = false, onModule: (Long) -> Unit) {
     val context = LocalContext.current
     var granted by remember {
         mutableStateOf(
@@ -58,8 +58,15 @@ fun EcuScanScreen(vm: AppViewModel, onModule: (Long) -> Unit) {
     val launcher = rememberLauncherForActivityResult(
         ActivityResultContracts.RequestPermission()
     ) { granted = it }
+    val locationLauncher = rememberLauncherForActivityResult(
+        ActivityResultContracts.RequestMultiplePermissions()
+    ) { grants ->
+        if (grants.values.any { it }) lastKnownLocation(context)?.let { loc ->
+            vm.updateSession { it.copy(latitude = loc.latitude, longitude = loc.longitude) }
+        }
+    }
 
-    var mode by remember { mutableStateOf(ScanMode.ECU) }
+    var mode by remember { mutableStateOf(if (initialVin) ScanMode.VIN else ScanMode.ECU) }
     var scanned by remember { mutableStateOf("") }
     val voter = remember { VinScan.Voter() }
     var vinCandidates by remember { mutableStateOf<List<VinScan.Candidate>>(emptyList()) }
@@ -125,6 +132,13 @@ fun EcuScanScreen(vm: AppViewModel, onModule: (Long) -> Unit) {
                     modifier = Modifier.fillMaxWidth().height(300.dp),
                 )
                 Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                    OutlinedButton(onClick = {
+                        lastKnownLocation(context)?.let { loc ->
+                            vm.updateSession { it.copy(latitude = loc.latitude, longitude = loc.longitude) }
+                        } ?: locationLauncher.launch(arrayOf(
+                            android.Manifest.permission.ACCESS_FINE_LOCATION,
+                            android.Manifest.permission.ACCESS_COARSE_LOCATION))
+                    }, modifier = Modifier.weight(1f)) { Text("Save GPS to job") }
                     OutlinedButton(
                         onClick = { paused = !paused },
                         modifier = Modifier.weight(1f).heightIn(min = MinTouch),
@@ -139,6 +153,11 @@ fun EcuScanScreen(vm: AppViewModel, onModule: (Long) -> Unit) {
                 VinResults(vinCandidates, vinPartial, vinEdit,
                     onEdit = { vinEdit = it.uppercase().take(17); vinEditTouched = true },
                     onPick = { vinEdit = it; vinEditTouched = true },
+                    onSaveToJob = {
+                        val d = Vin.decode(vinEdit)
+                        vm.updateSession { it.copy(vin = vinEdit,
+                            vehicle = listOfNotNull(d.modelYear?.toString(), d.manufacturer).joinToString(" ")) }
+                    },
                     modifier = Modifier.weight(1f))
             }
             OutlinedTextField(
@@ -151,7 +170,17 @@ fun EcuScanScreen(vm: AppViewModel, onModule: (Long) -> Unit) {
                 label = { Text("Or type label text (e.g. 0 261 203 582 MED17)") },
                 modifier = Modifier.fillMaxWidth(),
             )
-            if (mode == ScanMode.ECU) ScanResults(result, matches, onModule, Modifier.weight(1f))
+            if (mode == ScanMode.ECU) {
+                if (result.candidates.isNotEmpty() || result.familyTokens.isNotEmpty()) {
+                    OutlinedButton(onClick = {
+                        vm.updateSession { it.copy(ecuLabel = listOf(
+                            result.candidates.joinToString { c -> c.raw },
+                            result.familyTokens.joinToString(),
+                        ).filter { t -> t.isNotBlank() }.joinToString(" ")) }
+                    }, modifier = Modifier.fillMaxWidth()) { Text("Save ECU to next job") }
+                }
+                ScanResults(result, matches, onModule, Modifier.weight(1f))
+            }
         }
     }
 }
@@ -177,8 +206,7 @@ private fun ScanResults(
         if (result.candidates.isNotEmpty()) {
             item { Text("Part-number candidates", fontWeight = FontWeight.Bold) }
             items(result.candidates, key = { it.normalized }) { c ->
-                Card(Modifier.fillMaxWidth()) {
-                    Column(Modifier.padding(12.dp)) {
+                Column(Modifier.fillMaxWidth().padding(vertical = 6.dp)) {
                         Text(c.raw, fontWeight = FontWeight.Bold)
                         Text("${c.kind} • confidence ${c.confidence}")
                     }
@@ -198,11 +226,7 @@ private fun ScanResults(
                 Text("Possible matches in app data (verify before wiring)", fontWeight = FontWeight.Bold)
             }
             items(matches, key = { it.first.id }) { (module, score) ->
-                Card(
-                    Modifier.fillMaxWidth().heightIn(min = MinTouch)
-                        .clickable { onModule(module.id) }
-                ) {
-                    Column(Modifier.padding(12.dp)) {
+                Column(Modifier.fillMaxWidth().clickable { onModule(module.id) }.padding(vertical = 8.dp)) {
                         Text(module.type, fontWeight = FontWeight.Bold)
                         Text("Part numbers: ${module.partNumbers}")
                         Text("Match score $score", color = Color(0xFFFFA000))
@@ -312,6 +336,7 @@ private fun VinResults(
     edit: String,
     onEdit: (String) -> Unit,
     onPick: (String) -> Unit,
+    onSaveToJob: () -> Unit = {},
     modifier: Modifier = Modifier,
 ) {
     LazyColumn(modifier, verticalArrangement = Arrangement.spacedBy(8.dp)) {
@@ -326,8 +351,7 @@ private fun VinResults(
             }
         }
         items(candidates, key = { it.vin }) { c ->
-            Card(Modifier.fillMaxWidth().clickable { onPick(c.vin) }) {
-                Column(Modifier.padding(12.dp)) {
+            Column(Modifier.fillMaxWidth().clickable { onPick(c.vin) }.padding(vertical = 8.dp)) {
                     Text(c.vin, fontWeight = FontWeight.Bold)
                     Text(
                         "${c.source} • confidence ${c.confidence} • check digit OK" +
@@ -354,6 +378,9 @@ private fun VinResults(
                     color = Color(0xFFD50000), fontWeight = FontWeight.Bold,
                 )
                 edit.isNotEmpty() -> Text("${edit.length}/17 characters")
+            }
+            if (edit.length == 17) OutlinedButton(onSaveToJob, Modifier.fillMaxWidth()) {
+                Text("Save VIN to next job")
             }
         }
     }
