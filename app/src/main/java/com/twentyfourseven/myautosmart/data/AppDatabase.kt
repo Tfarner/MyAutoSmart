@@ -13,8 +13,8 @@ class Converters {
 }
 
 @Database(
-    entities = [Source::class, Vehicle::class, Module::class, Pin::class, KeyBlank::class, Procedure::class, DatasetMeta::class],
-    version = 3,
+    entities = [Source::class, Vehicle::class, Module::class, Pin::class, KeyBlank::class, Procedure::class, DatasetMeta::class, JobRecord::class],
+    version = 4,
     exportSchema = true,
 )
 @TypeConverters(Converters::class)
@@ -43,9 +43,28 @@ abstract class AppDatabase : RoomDatabase() {
             }
         }
 
+        /** v4: customer/job records (local only). Independent table; reference reseeds never touch it. */
+        val MIGRATION_3_4 = object : Migration(3, 4) {
+            override fun migrate(db: SupportSQLiteDatabase) {
+                db.execSQL(
+                    "CREATE TABLE IF NOT EXISTS `jobs` (" +
+                    "`id` INTEGER PRIMARY KEY AUTOINCREMENT NOT NULL, `customerName` TEXT NOT NULL, " +
+                    "`phone` TEXT NOT NULL, `dateEpochDay` INTEGER NOT NULL, `vin` TEXT NOT NULL, " +
+                    "`vehicle` TEXT NOT NULL, `ecuLabel` TEXT NOT NULL, `jobType` TEXT NOT NULL, " +
+                    "`keysProgrammed` INTEGER NOT NULL, `keyType` TEXT NOT NULL, `keyCutCode` TEXT NOT NULL, " +
+                    "`radioCode` TEXT NOT NULL, `paidCents` INTEGER NOT NULL, `oweCents` INTEGER NOT NULL, " +
+                    "`paymentType` TEXT NOT NULL, `address` TEXT NOT NULL, `latitude` REAL, `longitude` REAL, " +
+                    "`photoRefs` TEXT NOT NULL, `notes` TEXT NOT NULL, `createdAtMs` INTEGER NOT NULL, " +
+                    "`updatedAtMs` INTEGER NOT NULL)"
+                )
+                db.execSQL("CREATE INDEX IF NOT EXISTS `index_jobs_dateEpochDay` ON `jobs` (`dateEpochDay`)")
+                db.execSQL("CREATE INDEX IF NOT EXISTS `index_jobs_vin` ON `jobs` (`vin`)")
+            }
+        }
+
         fun get(ctx: Context): AppDatabase = INSTANCE ?: synchronized(this) {
             INSTANCE ?: Room.databaseBuilder(ctx.applicationContext, AppDatabase::class.java, "myautosmart.db")
-                .addMigrations(MIGRATION_2_3)
+                .addMigrations(MIGRATION_2_3, MIGRATION_3_4)
                 // v1 held only scaffold demo data; recreating that file is safe. v2 upgrades through MIGRATION_2_3.
                 .fallbackToDestructiveMigrationFrom(1)
                 .build().also { INSTANCE = it }
