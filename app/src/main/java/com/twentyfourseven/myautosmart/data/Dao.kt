@@ -51,6 +51,14 @@ interface AutoDao {
     /** All modules, for ranking against an ECU sticker scan (EcuLabel.matchScore). */
     @Query("SELECT * FROM modules ORDER BY type") fun allModules(): Flow<List<Module>>
 
+    // Customer/job records (local only)
+    @Insert suspend fun insertJob(job: JobRecord): Long
+    @Update suspend fun updateJob(job: JobRecord)
+    @Delete suspend fun deleteJob(job: JobRecord)
+    @Query("SELECT * FROM jobs ORDER BY dateEpochDay DESC, id DESC") fun allJobs(): Flow<List<JobRecord>>
+    @Query("SELECT * FROM jobs WHERE id = :id") fun job(id: Long): Flow<JobRecord?>
+    @Query("SELECT COALESCE(SUM(oweCents),0) FROM jobs") fun totalOwedCents(): Flow<Long>
+
     @Transaction @Query("SELECT * FROM pins WHERE moduleId = :moduleId ORDER BY connector, pinNumber")
     fun pinsFor(moduleId: Long): Flow<List<PinWithSource>>
     @Transaction @Query("SELECT * FROM key_blanks WHERE vehicleId = :vehicleId")
