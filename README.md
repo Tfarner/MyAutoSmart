@@ -1,4 +1,6 @@
-# MyAutoSmart — "My ECU Auto Smart"
+# LockTechTools
+
+Renamed from MyAutoSmart 2026-12-29 (display name only; package `com.twentyfourseven.myautosmart` kept so installs/data upgrade in place — changing it would be a separate app with empty data and a new Play listing).
 
 Field reference app for automotive locksmiths (24/7 Services, Redding CA): ECU/module pinouts,
 key blanks, VIN check/decoding, programming procedures, offline data. OCR is a TODO stub.
@@ -59,6 +61,6 @@ APK: `app/build/outputs/apk/debug/app-debug.apk`. Tests: VIN unit tests, Room DA
 
 ## License
 
-The MyAutoSmart app and its data are source-available under the PolyForm Noncommercial License 1.0.0 (see [LICENSE](LICENSE)). Commercial use requires written permission from Traver Farner.
+The LockTechTools app and its data are source-available under the PolyForm Noncommercial License 1.0.0 (see [LICENSE](LICENSE)). Commercial use requires written permission from Traver Farner.
 
 Copyright (C) 2026 Traver Farner
