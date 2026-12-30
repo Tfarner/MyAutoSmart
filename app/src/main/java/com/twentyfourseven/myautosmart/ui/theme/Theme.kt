@@ -7,11 +7,11 @@ import androidx.compose.ui.text.TextStyle
 import androidx.compose.ui.unit.sp
 
 private val Scheme = darkColorScheme(
-    primary = Color(0xFFFFC400), onPrimary = Color.Black,
-    secondary = Color(0xFF4FC3F7), onSecondary = Color.Black,
+    primary = Color(0xFFE53935), onPrimary = Color.White,
+    secondary = Color(0xFFEF5350), onSecondary = Color.Black,
     background = Color(0xFF000000), onBackground = Color.White,
-    surface = Color(0xFF121212), onSurface = Color.White,
-    surfaceVariant = Color(0xFF1E1E1E), onSurfaceVariant = Color(0xFFE0E0E0),
+    surface = Color(0xFF0A0A0A), onSurface = Color.White,
+    surfaceVariant = Color(0xFF161616), onSurfaceVariant = Color(0xFFE0E0E0),
     error = Color(0xFFFF5252), onError = Color.Black,
 )
 private val base = Typography()
