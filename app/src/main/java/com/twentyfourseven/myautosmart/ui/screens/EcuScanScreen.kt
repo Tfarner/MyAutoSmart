@@ -209,7 +209,6 @@ private fun ScanResults(
                 Column(Modifier.fillMaxWidth().padding(vertical = 6.dp)) {
                         Text(c.raw, fontWeight = FontWeight.Bold)
                         Text("${c.kind} • confidence ${c.confidence}")
-                    }
                 }
             }
         }
@@ -230,7 +229,6 @@ private fun ScanResults(
                         Text(module.type, fontWeight = FontWeight.Bold)
                         Text("Part numbers: ${module.partNumbers}")
                         Text("Match score $score", color = Color(0xFFFFA000))
-                    }
                 }
             }
         } else if (result.candidates.isNotEmpty() || result.familyTokens.isNotEmpty()) {
@@ -357,7 +355,6 @@ private fun VinResults(
                         "${c.source} • confidence ${c.confidence} • check digit OK" +
                             if (c.corrections.isEmpty()) "" else "\nCorrected: ${c.corrections.joinToString()}"
                     )
-                }
             }
         }
         item {
