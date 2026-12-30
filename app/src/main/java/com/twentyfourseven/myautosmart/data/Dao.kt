@@ -48,6 +48,8 @@ interface AutoDao {
     @Query("SELECT * FROM vehicles WHERE id = :id") fun vehicle(id: Long): Flow<Vehicle?>
     @Query("SELECT * FROM modules WHERE vehicleId = :vehicleId ORDER BY type") fun modulesFor(vehicleId: Long): Flow<List<Module>>
     @Query("SELECT * FROM modules WHERE id = :id") fun module(id: Long): Flow<Module?>
+    /** All modules, for ranking against an ECU sticker scan (EcuLabel.matchScore). */
+    @Query("SELECT * FROM modules ORDER BY type") fun allModules(): Flow<List<Module>>
 
     @Transaction @Query("SELECT * FROM pins WHERE moduleId = :moduleId ORDER BY connector, pinNumber")
     fun pinsFor(moduleId: Long): Flow<List<PinWithSource>>
