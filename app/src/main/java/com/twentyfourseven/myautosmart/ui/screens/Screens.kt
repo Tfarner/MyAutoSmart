@@ -82,7 +82,7 @@ import com.twentyfourseven.myautosmart.vin.Vin
             }
         } else if (vin.isNotEmpty()) Text("${vin.length}/17 characters")
         Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-            OutlinedButton(onOcr, Modifier.weight(1f).heightIn(min = MinTouch)) { Text("OCR scan") }
+            OutlinedButton(onOcr, Modifier.weight(1f).heightIn(min = MinTouch)) { Text("Scan ECU sticker") }
             OutlinedButton(onSafety, Modifier.weight(1f).heightIn(min = MinTouch)) { Text("Safety") }
         }
         Text("${results.size} vehicle${if (results.size == 1) "" else "s"}", color = MaterialTheme.colorScheme.onSurfaceVariant)
@@ -272,7 +272,3 @@ private val colW = listOf(80.dp, 60.dp, 120.dp, 90.dp, 160.dp, 280.dp)
     } } }
 }
 
-@Composable fun OcrScreen() = Page("OCR scan") {
-    Text("TODO: OCR scanning (VIN plates, part-number labels) is not implemented yet.")
-    Text("Planned: CameraX + on-device ML Kit text recognition, results always shown for manual confirmation.")
-}
