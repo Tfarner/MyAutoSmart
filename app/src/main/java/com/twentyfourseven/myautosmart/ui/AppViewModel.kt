@@ -19,6 +19,25 @@ class AppViewModel(private val dao: AutoDao, private val prefs: Prefs) : ViewMod
     fun modules(id: Long) = dao.modulesFor(id)
     fun module(id: Long) = dao.module(id)
     fun allModules() = dao.allModules()
+    fun allJobs() = dao.allJobs()
+    fun job(id: Long) = dao.job(id)
+    fun totalOwedCents() = dao.totalOwedCents()
+    fun saveJob(job: JobRecord, done: (Long) -> Unit = {}) = viewModelScope.launch {
+        val now = System.currentTimeMillis()
+        val id = if (job.id == 0L) dao.insertJob(job.copy(createdAtMs = now, updatedAtMs = now))
+                 else { dao.updateJob(job.copy(updatedAtMs = now)); job.id }
+        done(id)
+    }
+    fun deleteJob(job: JobRecord) = viewModelScope.launch { dao.deleteJob(job) }
+
+    /** In-session scan results that auto-fill a new job record. Local memory only. */
+    data class SessionDraft(
+        val vin: String = "", val vehicle: String = "", val ecuLabel: String = "",
+        val radioCode: String = "", val latitude: Double? = null, val longitude: Double? = null,
+        val photoRefs: List<String> = emptyList(),
+    )
+    val session = MutableStateFlow(SessionDraft())
+    fun updateSession(transform: (SessionDraft) -> SessionDraft) { session.value = transform(session.value) }
     fun pins(id: Long) = dao.pinsFor(id)
     fun keyBlanks(id: Long) = dao.keyBlanksFor(id)
     fun procedures(id: Long) = dao.proceduresFor(id)
