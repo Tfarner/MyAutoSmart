@@ -18,6 +18,7 @@ class AppViewModel(private val dao: AutoDao, private val prefs: Prefs) : ViewMod
     fun vehicle(id: Long) = dao.vehicle(id)
     fun modules(id: Long) = dao.modulesFor(id)
     fun module(id: Long) = dao.module(id)
+    fun allModules() = dao.allModules()
     fun pins(id: Long) = dao.pinsFor(id)
     fun keyBlanks(id: Long) = dao.keyBlanksFor(id)
     fun procedures(id: Long) = dao.proceduresFor(id)
