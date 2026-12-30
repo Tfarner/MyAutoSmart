@@ -28,4 +28,15 @@ class EcuLabelTest {
         val r = EcuLabel.parse("HELLO WORLD NO NUMBERS HERE")
         assertTrue(r.candidates.isEmpty())
     }
+
+    @Test fun fordPcmScreenshotLabel() {
+        val r = EcuLabel.parse("CZP2 DPU-442 PCM-122 5C3A-12A650-KZC FoMoCo S/N RSXB0918UJ2L")
+        assertTrue(r.candidates.any { it.maker == EcuLabel.Maker.FORD && it.normalized == "5C3A12A650KZC" })
+        assertTrue(r.candidates.any { it.normalized == "CZP2" })
+        assertTrue(r.familyTokens.contains("PCM-122"))
+    }
+    @Test fun fordPcmOcrGarbled() {
+        val r = EcuLabel.parse("SC3A 12A65O KZC FOMOCO")
+        assertTrue(r.candidates.any { it.normalized == "5C3A12A650KZC" })
+    }
 }

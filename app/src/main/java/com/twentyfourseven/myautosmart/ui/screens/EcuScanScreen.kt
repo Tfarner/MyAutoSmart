@@ -11,6 +11,14 @@ import androidx.camera.core.Preview
 import androidx.camera.lifecycle.ProcessCameraProvider
 import androidx.camera.view.PreviewView
 import androidx.compose.foundation.clickable
+import androidx.compose.foundation.rememberScrollState
+import androidx.compose.foundation.verticalScroll
+import android.annotation.SuppressLint
+import android.content.Context
+import android.location.LocationManager
+import android.os.Build
+import android.os.CancellationSignal
+import java.util.concurrent.Executors as JavaExecutors
 import androidx.compose.foundation.layout.*
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.items
@@ -41,10 +49,10 @@ import java.util.concurrent.Executors
 /**
  * Live ECU sticker scan (camera permission approved by Traver 2026-12-29).
  * CameraX preview + ML Kit bundled (on-device/offline) text recognition and
- * barcode scanning. Frames are analyzed in memory only — nothing is saved,
+ * barcode scanning. Frames are analyzed in memory only - nothing is saved,
  * stored, or uploaded, and CAMERA is the app's only permission.
  * OCR/barcode text feeds [EcuLabel.parse]; matches are candidates only and
- * never verify a pinout — confirm the label by eye before wiring.
+ * never verify a pinout - confirm the label by eye before wiring.
  */
 @Composable
 fun EcuScanScreen(vm: AppViewModel, initialVin: Boolean = false, onModule: (Long) -> Unit) {
@@ -58,12 +66,21 @@ fun EcuScanScreen(vm: AppViewModel, initialVin: Boolean = false, onModule: (Long
     val launcher = rememberLauncherForActivityResult(
         ActivityResultContracts.RequestPermission()
     ) { granted = it }
+    var rawOcr by remember { mutableStateOf("") }
+    var rawBarcodes by remember { mutableStateOf<List<String>>(emptyList()) }
+    var frames by remember { mutableStateOf(0) }
+    var gpsStatus by remember { mutableStateOf("") }
     val locationLauncher = rememberLauncherForActivityResult(
         ActivityResultContracts.RequestMultiplePermissions()
     ) { grants ->
-        if (grants.values.any { it }) lastKnownLocation(context)?.let { loc ->
-            vm.updateSession { it.copy(latitude = loc.latitude, longitude = loc.longitude) }
-        }
+        if (grants.values.any { it }) {
+            gpsStatus = "Getting GPS fix..."
+            requestCurrentLocation(context) { loc ->
+                if (loc != null) { vm.updateSession { it.copy(latitude = loc.latitude, longitude = loc.longitude) }
+                    gpsStatus = "GPS saved %.5f, %.5f".format(loc.latitude, loc.longitude) }
+                else gpsStatus = "No GPS fix yet - try outdoors, then tap GPS again"
+            }
+        } else gpsStatus = "GPS permission denied"
     }
 
     var mode by remember { mutableStateOf(if (initialVin) ScanMode.VIN else ScanMode.ECU) }
@@ -83,7 +100,8 @@ fun EcuScanScreen(vm: AppViewModel, initialVin: Boolean = false, onModule: (Long
 
     Surface(color = MaterialTheme.colorScheme.background, modifier = Modifier.fillMaxSize()) {
         Column(
-            Modifier.fillMaxSize().systemBarsPadding().padding(16.dp),
+            Modifier.fillMaxSize().systemBarsPadding().navigationBarsPadding()
+                .verticalScroll(rememberScrollState()).padding(16.dp),
             verticalArrangement = Arrangement.spacedBy(12.dp),
         ) {
             Text(
@@ -98,10 +116,10 @@ fun EcuScanScreen(vm: AppViewModel, initialVin: Boolean = false, onModule: (Long
             }
             Text(
                 if (mode == ScanMode.ECU)
-                    "Point the camera at the ECU label. On-device only — nothing is saved or uploaded. " +
+                    "Point the camera at the ECU label. On-device only - nothing is saved or uploaded. " +
                         "A match is a candidate, not proof: confirm the label by eye before wiring."
                 else
-                    "Point at the door-jamb barcode or dash VIN plate. Damaged VINs: hold steady — " +
+                    "Point at the door-jamb barcode or dash VIN plate. Damaged VINs: hold steady - " +
                         "multiple frames vote, and look-alike corrections are only offered when the " +
                         "check digit validates. Confirm every character before use.",
             )
@@ -110,11 +128,14 @@ fun EcuScanScreen(vm: AppViewModel, initialVin: Boolean = false, onModule: (Long
                     onClick = { launcher.launch(Manifest.permission.CAMERA) },
                     modifier = Modifier.fillMaxWidth().heightIn(min = MinTouch),
                 ) { Text("Allow camera to scan sticker") }
-                Text("No camera? Type the label text below instead — same parser.")
+                Text("No camera? Type the label text below instead - same parser.")
             } else {
                 CameraPreview(
                     paused = paused,
                     onText = { ocr, barcodes ->
+                        frames++
+                        if (ocr.isNotBlank()) rawOcr = ocr
+                        if (barcodes.isNotEmpty()) rawBarcodes = barcodes
                         scanned = ScanText.accumulate(scanned, ocr, barcodes)
                         voter.addFrame(ocr, barcodes)
                         val found = (VinScan.extract(ocr, barcodes) +
@@ -129,24 +150,33 @@ fun EcuScanScreen(vm: AppViewModel, initialVin: Boolean = false, onModule: (Long
                         }
                         VinScan.partial(ocr, barcodes)?.let { vinPartial = it }
                     },
-                    modifier = Modifier.fillMaxWidth().height(300.dp),
+                    modifier = Modifier.fillMaxWidth().height(240.dp),
                 )
+                Text("Fill the frame with the sticker, avoid glare, hold steady.", color = MaterialTheme.colorScheme.onSurfaceVariant)
+                Text("Reading ($frames frames): " + rawOcr.replace("\n", " | ").ifBlank { "nothing yet" },
+                    color = MaterialTheme.colorScheme.onSurfaceVariant)
+                if (rawBarcodes.isNotEmpty()) Text("Barcode: ${rawBarcodes.joinToString()}")
+                if (gpsStatus.isNotBlank()) Text(gpsStatus, fontWeight = FontWeight.Bold)
                 Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
                     OutlinedButton(onClick = {
-                        lastKnownLocation(context)?.let { loc ->
-                            vm.updateSession { it.copy(latitude = loc.latitude, longitude = loc.longitude) }
-                        } ?: locationLauncher.launch(arrayOf(
-                            android.Manifest.permission.ACCESS_FINE_LOCATION,
-                            android.Manifest.permission.ACCESS_COARSE_LOCATION))
-                    }, modifier = Modifier.weight(1f)) { Text("Save GPS to job") }
+                        val hasPerm = listOf(Manifest.permission.ACCESS_FINE_LOCATION, Manifest.permission.ACCESS_COARSE_LOCATION)
+                            .any { ContextCompat.checkSelfPermission(context, it) == PackageManager.PERMISSION_GRANTED }
+                        if (!hasPerm) { gpsStatus = "Asking GPS permission..."; locationLauncher.launch(arrayOf(
+                            Manifest.permission.ACCESS_FINE_LOCATION, Manifest.permission.ACCESS_COARSE_LOCATION)) }
+                        else { gpsStatus = "Getting GPS fix..."
+                            requestCurrentLocation(context) { loc ->
+                                if (loc != null) { vm.updateSession { it.copy(latitude = loc.latitude, longitude = loc.longitude) }
+                                    gpsStatus = "GPS saved %.5f, %.5f".format(loc.latitude, loc.longitude) }
+                                else gpsStatus = "No GPS fix yet - try outdoors, then tap GPS again" } }
+                    }, modifier = Modifier.fillMaxWidth()) { Text("GPS", maxLines = 1) }
                     OutlinedButton(
                         onClick = { paused = !paused },
                         modifier = Modifier.weight(1f).heightIn(min = MinTouch),
-                    ) { Text(if (paused) "Resume scan" else "Freeze") }
+                    ) { Text(if (paused) "Resume" else "Freeze", maxLines = 1) }
                     OutlinedButton(
-                        onClick = { scanned = "" },
+                        onClick = { scanned = ""; rawOcr = ""; rawBarcodes = emptyList() },
                         modifier = Modifier.weight(1f).heightIn(min = MinTouch),
-                    ) { Text("Clear") }
+                    ) { Text("Clear", maxLines = 1) }
                 }
             }
             if (mode == ScanMode.VIN) {
@@ -158,7 +188,7 @@ fun EcuScanScreen(vm: AppViewModel, initialVin: Boolean = false, onModule: (Long
                         vm.updateSession { it.copy(vin = vinEdit,
                             vehicle = listOfNotNull(d.modelYear?.toString(), d.manufacturer).joinToString(" ")) }
                     },
-                    modifier = Modifier.weight(1f))
+                    modifier = Modifier.fillMaxWidth().heightIn(min = 200.dp, max = 600.dp))
             }
             OutlinedTextField(
                 manual, {
@@ -179,7 +209,7 @@ fun EcuScanScreen(vm: AppViewModel, initialVin: Boolean = false, onModule: (Long
                         ).filter { t -> t.isNotBlank() }.joinToString(" ")) }
                     }, modifier = Modifier.fillMaxWidth()) { Text("Save ECU to next job") }
                 }
-                ScanResults(result, matches, onModule, Modifier.weight(1f))
+                ScanResults(result, matches, onModule, Modifier.fillMaxWidth().heightIn(min = 200.dp, max = 600.dp))
             }
         }
     }
@@ -201,7 +231,7 @@ private fun ScanResults(
 ) {
     LazyColumn(modifier, verticalArrangement = Arrangement.spacedBy(8.dp)) {
         if (result.candidates.isEmpty() && result.familyTokens.isEmpty()) {
-            item { Text("No part number or ECU family read yet — fill the frame with the sticker, avoid glare.") }
+            item { Text("No part number or ECU family read yet - fill the frame with the sticker, avoid glare.") }
         }
         if (result.candidates.isNotEmpty()) {
             item { Text("Part-number candidates", fontWeight = FontWeight.Bold) }
@@ -265,6 +295,7 @@ private fun CameraPreview(
 
             val analysis = ImageAnalysis.Builder()
                 .setBackpressureStrategy(ImageAnalysis.STRATEGY_KEEP_ONLY_LATEST)
+                .setTargetResolution(android.util.Size(1920, 1080))
                 .build()
             analysis.setAnalyzer(executor) { proxy ->
                 val now = System.currentTimeMillis()
@@ -342,9 +373,9 @@ private fun VinResults(
             item {
                 Text(
                     if (partial != null)
-                        "Partial VIN read: ${partial.text} (${partial.missing} chars missing) — " +
+                        "Partial VIN read: ${partial.text} (${partial.missing} chars missing) - " +
                             "keep scanning or complete it below."
-                    else "No VIN read yet — barcode first if the label has one, else fill frame with the plate."
+                    else "No VIN read yet - barcode first if the label has one, else fill frame with the plate."
                 )
             }
         }
@@ -360,17 +391,17 @@ private fun VinResults(
         item {
             OutlinedTextField(
                 edit, onEdit,
-                label = { Text("VIN — confirm/correct every character") },
+                label = { Text("VIN - confirm/correct every character") },
                 singleLine = true, modifier = Modifier.fillMaxWidth(),
             )
             when {
                 edit.length == 17 && Vin.isValid(edit) -> {
                     val d = Vin.decode(edit)
                     Text("✓ Check digit OK", color = Color(0xFF00C853), fontWeight = FontWeight.Bold)
-                    Text("WMI ${d.wmi} — ${d.manufacturer ?: "unknown maker"} (${d.region ?: "?"}) • year ~${d.modelYear ?: "?"}")
+                    Text("WMI ${d.wmi} - ${d.manufacturer ?: "unknown maker"} (${d.region ?: "?"}) • year ~${d.modelYear ?: "?"}")
                 }
                 edit.length == 17 -> Text(
-                    "✗ Check digit INVALID — a character is wrong (or non-North-American VIN). " +
+                    "✗ Check digit INVALID - a character is wrong (or non-North-American VIN). " +
                         "Expected check digit: ${Vin.computeCheckDigit(edit) ?: "?"}",
                     color = Color(0xFFD50000), fontWeight = FontWeight.Bold,
                 )
@@ -381,4 +412,24 @@ private fun VinResults(
             }
         }
     }
+}
+
+/** One-shot current location (API 30+ getCurrentLocation, else last-known). Local only. */
+@SuppressLint("MissingPermission")
+internal fun requestCurrentLocation(context: Context, done: (android.location.Location?) -> Unit) {
+    val lm = context.getSystemService(Context.LOCATION_SERVICE) as? LocationManager
+    if (lm == null) { done(null); return }
+    val provider = when {
+        runCatching { lm.isProviderEnabled(LocationManager.GPS_PROVIDER) }.getOrDefault(false) -> LocationManager.GPS_PROVIDER
+        runCatching { lm.isProviderEnabled(LocationManager.NETWORK_PROVIDER) }.getOrDefault(false) -> LocationManager.NETWORK_PROVIDER
+        else -> null
+    }
+    if (provider == null) { done(lastKnownLocation(context)); return }
+    if (Build.VERSION.SDK_INT >= 30) {
+        runCatching {
+            lm.getCurrentLocation(provider, CancellationSignal(), JavaExecutors.newSingleThreadExecutor()) { loc ->
+                android.os.Handler(android.os.Looper.getMainLooper()).post { done(loc ?: lastKnownLocation(context)) }
+            }
+        }.onFailure { done(lastKnownLocation(context)) }
+    } else done(lastKnownLocation(context))
 }
