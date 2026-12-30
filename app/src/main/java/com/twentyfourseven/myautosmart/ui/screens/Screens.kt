@@ -47,7 +47,7 @@ import com.twentyfourseven.myautosmart.vin.Vin
     Page("Safety & Disclaimer") {
         Column(Modifier.weight(1f).verticalScroll(rememberScrollState()), verticalArrangement = Arrangement.spacedBy(8.dp)) {
             VerificationBanner(VerificationStatus.UNVERIFIED)
-            Text("My ECU Auto Smart is a reference aid only. Pinouts, key data and procedures may be incomplete or wrong.")
+            Text("LockTechTools is a reference aid only. Pinouts, key data and procedures may be incomplete or wrong.")
             Text("• Always confirm every pin with a meter and the OEM wiring diagram before connecting power, ground or a programmer.")
             Text("• Disconnect the battery when bench-working modules. Use a fused, current-limited supply.")
             Text("• Data not marked CROSS VERIFIED (green) must never be relied on.")
@@ -72,7 +72,7 @@ import com.twentyfourseven.myautosmart.vin.Vin
     val results by vm.results.collectAsStateWithLifecycle()
     val grouped = remember(results) { groupVehiclesByMake(results) }
     var vin by remember { mutableStateOf("") }
-    Page("MyAutoSmart") {
+    Page("LockTechTools") {
         // Clean professional menu: normal-sized rows, one tap each.
         Column {
             MenuRow("Scan VIN", "Barcode or dash plate, damaged-VIN correction", onScanVin)
@@ -85,6 +85,11 @@ import com.twentyfourseven.myautosmart.vin.Vin
             HorizontalDivider(color = MaterialTheme.colorScheme.surfaceVariant)
             MenuRow("Safety & Disclaimer", "Read before bench work", onSafety)
             HorizontalDivider(color = MaterialTheme.colorScheme.surfaceVariant)
+        }
+        Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+            val context = LocalContext.current
+            OutlinedButton(onClick = { ExternalApps.launch(context, ExternalApps.XHORSE_PACKAGE) }, Modifier.weight(1f)) { Text("Open Xhorse") }
+            OutlinedButton(onClick = { ExternalApps.launch(context, ExternalApps.MYAUTOSMART_PACKAGE) }, Modifier.weight(1f)) { Text("Open MyAutoSmart") }
         }
         Text("Search vehicle — pinouts, keys & procedures", fontWeight = FontWeight.Bold)
         Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
